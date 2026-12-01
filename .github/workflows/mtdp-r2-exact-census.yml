@@ -1,0 +1,33 @@
+name: mtdp-r2-exact-census
+on:
+  push:
+    branches: [research/mtdp-foundation]
+    paths:
+      - .github/workflows/mtdp-r2-exact-census.yml
+      - research/mtdp/r2_exact_census.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mtdp-r2-exact-census
+  cancel-in-progress: false
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 4ae90c3932f7cb0a10b5df27cfbd73cd220b6139
+          path: snapshot-data
+          sparse-checkout: data/r2_positions
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m research.mtdp.r2_exact_census snapshot-data/data/r2_positions exact-census.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mtdp-r2-exact-census
+          path: exact-census.json
+          if-no-files-found: error
