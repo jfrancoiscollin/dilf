@@ -1,6 +1,6 @@
 """Full-key, disk-partitioned census of the two published positional snapshots."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -59,7 +59,7 @@ def aggregate(buckets, sources):
                 pairwise_intersections=[[i,j,n] for (i,j),n in sorted(overlaps.items())], sources=sources)
 
 
-def census(base, temp):
+def partition(base, temp):
     buckets = [temp / str(i) for i in range(128)]
     from contextlib import ExitStack
     sources = []
@@ -97,8 +97,92 @@ def census(base, temp):
     written = sum(p.stat().st_size for p in buckets)
     if written != 34 * sum(s["accepted"] for s in sources):
         raise ValueError("bucket totals mismatch")
+    return buckets, sources
+
+
+def census(base, temp):
+    buckets, sources = partition(base, temp)
     result = aggregate(buckets, sources)
     result.update(manifest_sha256=MANIFESTS, declared=30160183, schema="mtdp.full_exact_board_census.v1")
+    return result
+
+
+def top_one_percent(histogram):
+    """Sum excess observations over exactly ceil(1% * N) most frequent keys.
+
+    At the cutoff all tied keys contribute the same excess, so selecting part
+    of that frequency class does not require saving or ordering the keys.
+    """
+    distinct = sum(histogram.values())
+    top_keys = (distinct + 99) // 100
+    remaining = top_keys
+    top_excess = 0
+    cutoff = None
+    selected_at_cutoff = 0
+    for multiplicity, count in sorted(histogram.items(), reverse=True):
+        if not remaining:
+            break
+        selected = min(remaining, count)
+        top_excess += selected * (multiplicity - 1)
+        cutoff, selected_at_cutoff = multiplicity, selected
+        remaining -= selected
+    excess = sum((multiplicity - 1) * count for multiplicity, count in histogram.items())
+    return dict(keys=top_keys, excess=top_excess, cutoff_multiplicity=cutoff,
+                keys_at_cutoff=selected_at_cutoff,
+                excess_share=top_excess / excess if excess else None)
+
+
+def aggregate_multiplicities(buckets, sources):
+    """Count complete keys after excluding derived sources, one bucket at a time."""
+    included = [not s["derived"] for s in sources]
+    histogram = Counter()
+    by_piece_count = defaultdict(Counter)
+    rows_by_source = [0] * len(sources)
+    for path in buckets:
+        keys = Counter()
+        with path.open("rb") as stream:
+            while chunk := stream.read(34 * 65536):
+                if len(chunk) % 34:
+                    raise ValueError("partial bucket row")
+                for offset in range(0, len(chunk), 34):
+                    source = chunk[offset + 33]
+                    if source >= len(included):
+                        raise ValueError("unexpected source index")
+                    rows_by_source[source] += 1
+                    if included[source]:
+                        keys[chunk[offset:offset + 33]] += 1
+        histogram.update(keys.values())
+        for key, multiplicity in keys.items():
+            # The first 32 bytes are the four type/colour bitboards;
+            # the last byte is side to move and not a piece count.
+            pieces = int.from_bytes(key[:32], "little").bit_count()
+            by_piece_count[pieces][multiplicity] += 1
+    if rows_by_source != [s["accepted"] for s in sources]:
+        raise ValueError("bucket source totals mismatch")
+    accepted = sum(m * count for m, count in histogram.items())
+    if accepted != sum(rows for rows, keep in zip(rows_by_source, included) if keep):
+        raise ValueError("histogram observation totals mismatch")
+    unique = sum(histogram.values())
+    return dict(
+        included_sources=sum(included), excluded_sources=len(included) - sum(included),
+        excluded_observations=sum(rows for rows, keep in zip(rows_by_source, included) if not keep),
+        accepted=accepted, unique=unique, excess=accepted - unique,
+        histogram=dict(sorted(histogram.items())),
+        histogram_by_piece_count={n: dict(sorted(h.items())) for n, h in sorted(by_piece_count.items())},
+        top_one_percent=top_one_percent(histogram),
+    )
+
+
+def multiplicity_census(base, temp):
+    buckets, sources = partition(base, temp)
+    result = aggregate_multiplicities(buckets, sources)
+    reference = (93, 3, 6000000, 24160183, 16185662, 7974521, 161857)
+    actual = (result["included_sources"], result["excluded_sources"], result["excluded_observations"],
+              result["accepted"], result["unique"], result["excess"], result["top_one_percent"]["keys"])
+    if actual != reference:
+        raise ValueError(f"multiplicity totals do not reconcile: {actual} != {reference}")
+    result.update(manifest_sha256=MANIFESTS, declared=sum(s["rows"] for s in sources),
+                  schema="mtdp.r2_exact_multiplicity.v1")
     return result
 
 
@@ -106,8 +190,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot_root", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--multiplicity", action="store_true",
+                        help="report exact repeat concentration for the 93 non-derived sources")
     args = parser.parse_args()
     with TemporaryDirectory() as work:
-        result = census(args.snapshot_root, Path(work))
+        run = multiplicity_census if args.multiplicity else census
+        result = run(args.snapshot_root, Path(work))
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print({k:v for k,v in result.items() if isinstance(v,int)})
