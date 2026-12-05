@@ -1,0 +1,68 @@
+{
+  "complete_historical_exclusion_registry": false,
+  "corpus_scope": "new synthetic games; not human validation",
+  "endings": {
+    "no_legal_move": 210,
+    "ply_cap": 45,
+    "threefold": 1
+  },
+  "file_sha256": {
+    "PROTOCOL.md": "d2cfae258323731cc838e2d3d26d8881357e3caf9af4d51d6c161974d93a4cac",
+    "exclusions.jsonl": "173cc8fbf8f22ed2887bfc1b80aeff365594980255df0fff17128f50196ef0b3",
+    "filter.py": "de89ba5ed3ed734be75b59e2dd545389e06892e4a43065bb55d3747695e784cf",
+    "games.jsonl": "ded9cea95ff75958dbe6482a5905d0b5232c7abae37662dd4b394f79a5fe2124",
+    "generate.py": "ee547d7660bce309e2c36e4b418059ff3b6b52a7d80a877b212fbf6933d352e0",
+    "targets.jsonl": "d9f2fbfb1fc4905c81b1d5420d0e4cd5582562b3056d655e70d49aaeb85048d3"
+  },
+  "frozen_targets": 2997,
+  "games": 256,
+  "historical_cache_sha256": "5cb424740ca8b3c1629b81a7add1b71420f9842cc8d321e82ef7ec926932fcb7",
+  "historical_fen_count": 455582,
+  "historical_supplement_sha256": "3d3a5dd6326b6815541b402b451c6273917252dc9955a9cefe88b8341b7ce1f8",
+  "historical_trajectory_count": 4468,
+  "historical_union_sha256": "9db87b4e41804e95e0a376a6bef465d93b448f50698a53da237cc9bfd1f29f2a",
+  "known_reserved_events": [
+    "fFgE7oED",
+    "P1RUlfJc",
+    "s7ahYqL4",
+    "D9PF2OSW"
+  ],
+  "partitions": {
+    "reference": {
+      "candidate_positions": 1500,
+      "games_with_retained_positions": 128,
+      "generated_games": 128,
+      "historical_trajectory_collisions": 0,
+      "kept": 1500,
+      "opening_families_with_retained_positions": 54,
+      "paired_openings_with_retained_positions": 64
+    },
+    "test": {
+      "candidate_positions": 1497,
+      "games_with_retained_positions": 128,
+      "generated_games": 128,
+      "historical_trajectory_collisions": 0,
+      "kept": 1497,
+      "opening_families_with_retained_positions": 55,
+      "paired_openings_with_retained_positions": 64
+    }
+  },
+  "r2_candidate_keys_overlapping": 0,
+  "r2_manifest_sha256": {
+    "2026-11-21": "e41ad549a2d6d2259b1db03bb384eb98a565ae63c127b1b0b067c3a948df332c",
+    "recovered-2026-06-20": "e3ed9e2945dd3ff058868968d05343f85cf14ac6565f2180671cc44141768b19"
+  },
+  "r2_rows_checked": {
+    "2026-11-21": {
+      "files": 85,
+      "rows": 13549391
+    },
+    "recovered-2026-06-20": {
+      "files": 11,
+      "rows": 16610792
+    }
+  },
+  "reference_scores_computed": false,
+  "schema": "mtdp.q2.synthetic_pre_score_cohort.v1",
+  "trajectory_plies": 30292
+}
