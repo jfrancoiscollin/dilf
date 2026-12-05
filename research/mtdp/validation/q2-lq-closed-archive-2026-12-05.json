@@ -1,0 +1,99 @@
+{
+  "action_relative_baseline": {
+    "absolute_move": {
+      "actions": 374,
+      "ambiguous_actions": 0,
+      "classes": 71,
+      "positions_with_at_least_one_match": 38,
+      "unique_cross_arena_actions": 308,
+      "unique_cross_game_actions": 354
+    },
+    "radius_1": {
+      "actions": 374,
+      "ambiguous_actions": 12,
+      "classes": 126,
+      "positions_with_at_least_one_match": 38,
+      "unique_cross_arena_actions": 241,
+      "unique_cross_game_actions": 301
+    },
+    "radius_2": {
+      "actions": 374,
+      "ambiguous_actions": 0,
+      "classes": 307,
+      "positions_with_at_least_one_match": 32,
+      "unique_cross_arena_actions": 64,
+      "unique_cross_game_actions": 101
+    },
+    "radius_3": {
+      "actions": 374,
+      "ambiguous_actions": 0,
+      "classes": 356,
+      "positions_with_at_least_one_match": 12,
+      "unique_cross_arena_actions": 11,
+      "unique_cross_game_actions": 23
+    }
+  },
+  "actions": 374,
+  "archive_input_sha256": "8755f7d32ca849708116dd1bf8b0f27b0d7368cd70557f9f416656095f02afd8",
+  "controls": {
+    "E": {
+      "covered_actions": 0,
+      "covered_positions": 0,
+      "cross_arena_covered_actions": 0,
+      "cross_arena_covered_positions": 0,
+      "cross_arena_full_catalogue_pairs": 0,
+      "different_legal_action_pairs": 0,
+      "disjoint_owners_pairs": 0,
+      "disjoint_owners_pairs_different_actions": 0,
+      "distinct_fen_pairs": 0,
+      "distinct_signatures": 38,
+      "valid_full_catalogue_pairs": 0
+    },
+    "L": {
+      "covered_actions": 67,
+      "covered_positions": 7,
+      "cross_arena_covered_actions": 33,
+      "cross_arena_covered_positions": 3,
+      "cross_arena_full_catalogue_pairs": 2,
+      "different_legal_action_pairs": 0,
+      "disjoint_owners_pairs": 5,
+      "disjoint_owners_pairs_different_actions": 0,
+      "distinct_fen_pairs": 5,
+      "distinct_signatures": 34,
+      "valid_full_catalogue_pairs": 5
+    },
+    "LCB": {
+      "covered_actions": 49,
+      "covered_positions": 5,
+      "cross_arena_covered_actions": 33,
+      "cross_arena_covered_positions": 3,
+      "cross_arena_full_catalogue_pairs": 2,
+      "different_legal_action_pairs": 0,
+      "disjoint_owners_pairs": 4,
+      "disjoint_owners_pairs_different_actions": 0,
+      "distinct_fen_pairs": 4,
+      "distinct_signatures": 35,
+      "valid_full_catalogue_pairs": 4
+    },
+    "Q": {
+      "covered_actions": 0,
+      "covered_positions": 0,
+      "cross_arena_covered_actions": 0,
+      "cross_arena_covered_positions": 0,
+      "cross_arena_full_catalogue_pairs": 0,
+      "different_legal_action_pairs": 0,
+      "disjoint_owners_pairs": 0,
+      "disjoint_owners_pairs_different_actions": 0,
+      "distinct_fen_pairs": 0,
+      "distinct_signatures": 38,
+      "valid_full_catalogue_pairs": 0
+    }
+  },
+  "fmjd_commit": "0e5189fbb251bf5eaf2e613d0f878bb17c740311",
+  "independent_admission": false,
+  "ordered_receipt_set_sha256": "c0dbb2a21b3814bc0f398c1906ecf6d5cfda4022356971b9cf672d9a5b31d371",
+  "owners": 31,
+  "positions": 38,
+  "schema": "mtdp.q2.closed_archive.lq.v1",
+  "score_used": false
+}
