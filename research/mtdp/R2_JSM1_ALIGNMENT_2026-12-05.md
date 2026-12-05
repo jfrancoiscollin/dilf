@@ -46,6 +46,9 @@ et en vérifier l’identité et l’ordre des lignes. En leur absence, conserve
 ce corpus comme descriptif et utiliser une source traçable pour tester
 l’équivalence décisionnelle.
 
+
+Les [11 recettes historiques](https://github.com/jfrancoiscollin/jass/tree/03c0c0b1532d08d2a262aeb240332c11f6e053d6/jobs/queue) ont aussi été relues : les appels archivés à `--gen-data-wdl` ne demandent pas de sidecar (`--sample-meta-out`) et ne consignent pas leurs graines calculées à partir de `RANDOM`. Aucun fichier de métadonnées ni journal de partie n’est référencé par ces recettes. La reconstruction des parties historiques n’est donc pas étayée par les artefacts vérifiés.
+
 ## Reproduire
 
 Après récupération des deux manifestes et des six paires référencées dans
