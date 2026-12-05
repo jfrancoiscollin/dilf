@@ -1,0 +1,197 @@
+{
+  "byte_identical_replays": {
+    "f2m.raw": [
+      "15261c89bd6520e17c03bcf2843b226600ff334130656aab7b1a1f2d1ca03248",
+      "6b12a940128033652afe578c61e48c8570ba4db14cb4cde363d56d4bdcdf2d7f"
+    ],
+    "m2.fit": [
+      "6ac60a9b3d0ede59fe68c91bf896f551908912cc6c4192370757420ca084deaf",
+      "756de534a71e5acebb69e92b5cd062b614d8a1634fd4217200c576c99b3c9218"
+    ],
+    "turnover1to1": [
+      "9b7db67a87025baf9115c72512312ac13ace076cef700c54ff1862f4ab240a2d",
+      "acf3bbf4a28e7b44a1077df06bca9658cd4b189fc4cf11ee7f56720661626682"
+    ]
+  },
+  "checked_pairs": {
+    "f2m-common": {
+      "distinct_game_ids": 19312,
+      "distinct_opening_ids": 9669,
+      "game_id_prefix_rows": {
+        "1": 41667,
+        "2": 41667,
+        "3": 41667,
+        "4": 41667,
+        "5": 41667,
+        "6": 41667,
+        "7": 41667,
+        "8": 41667,
+        "9": 41666,
+        "10": 41666,
+        "11": 41666,
+        "12": 41666
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/f1522b2afbd9feab-f2m-common.jnnw.gz",
+        "objects/cc0e423f6e5c1a91-f2m-common.jsm.jsm1.gz"
+      ],
+      "records": 500000,
+      "seeded": {
+        "0": 500000
+      },
+      "uncompressed_sha256": [
+        "f1522b2afbd9feab20c7e69611d3d4114bfe75181c66e6d01ae1ef6a081394a0",
+        "cc0e423f6e5c1a914f018fb974a38db91a0eb6ac8f7cd49ca0844f12298b6f9d"
+      ]
+    },
+    "f2m-extra": {
+      "distinct_game_ids": 58058,
+      "distinct_opening_ids": 29065,
+      "game_id_prefix_rows": {
+        "1": 125000,
+        "2": 125000,
+        "3": 125000,
+        "4": 125000,
+        "5": 125000,
+        "6": 125000,
+        "7": 125000,
+        "8": 125000,
+        "9": 125000,
+        "10": 125000,
+        "11": 125000,
+        "12": 125000
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/79e605f3139e510f-f2m-extra.jnnw.gz",
+        "objects/a54a1c81ce17e21b-f2m-extra.jsm.jsm1.gz"
+      ],
+      "records": 1500000,
+      "seeded": {
+        "0": 1500000
+      },
+      "uncompressed_sha256": [
+        "79e605f3139e510f2248f84eb72eaff0cb0dbbdb1f8adef2bca053be1c6821cb",
+        "a54a1c81ce17e21b230426e91d20b33c7ef55ac71c6d93cb5d0628cd35d06428"
+      ]
+    },
+    "f2m.raw": {
+      "distinct_game_ids": 77370,
+      "distinct_opening_ids": 38734,
+      "game_id_prefix_rows": {
+        "1": 500000,
+        "2": 1500000
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/15261c89bd6520e1-f2m.raw.jnnw.gz",
+        "objects/6b12a94012803365-f2m.raw.jsm.jsm1.gz"
+      ],
+      "records": 2000000,
+      "seeded": {
+        "0": 2000000
+      },
+      "uncompressed_sha256": [
+        "15261c89bd6520e17c03bcf2843b226600ff334130656aab7b1a1f2d1ca03248",
+        "6b12a940128033652afe578c61e48c8570ba4db14cb4cde363d56d4bdcdf2d7f"
+      ]
+    },
+    "m2-d8": {
+      "distinct_game_ids": 78036,
+      "distinct_opening_ids": 39068,
+      "game_id_prefix_rows": {
+        "1": 166667,
+        "2": 166667,
+        "3": 166667,
+        "4": 166667,
+        "5": 166667,
+        "6": 166667,
+        "7": 166667,
+        "8": 166667,
+        "9": 166666,
+        "10": 166666,
+        "11": 166666,
+        "12": 166666
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/ee8d685cea331940-m2-d8.jnnw.gz",
+        "objects/42b184456375bb58-m2-d8.jsm.jsm1.gz"
+      ],
+      "records": 2000000,
+      "seeded": {
+        "0": 2000000
+      },
+      "uncompressed_sha256": [
+        "ee8d685cea331940403da82830d7b4cc045fe50acc1e5764d23f0467d4f7ffb8",
+        "42b184456375bb581192651262f3981879bd04e5ee3162a6186883c2f8f66729"
+      ]
+    },
+    "m2.fit": {
+      "distinct_game_ids": 155403,
+      "distinct_opening_ids": 77800,
+      "game_id_prefix_rows": {
+        "256": 1000000,
+        "512": 1000000
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/6ac60a9b3d0ede59-m2.fit.jnnw.gz",
+        "objects/756de534a71e5ace-m2.fit.jsm.jsm1.gz"
+      ],
+      "records": 2000000,
+      "seeded": {
+        "0": 2000000
+      },
+      "uncompressed_sha256": [
+        "6ac60a9b3d0ede59fe68c91bf896f551908912cc6c4192370757420ca084deaf",
+        "756de534a71e5acebb69e92b5cd062b614d8a1634fd4217200c576c99b3c9218"
+      ]
+    },
+    "turnover1to1": {
+      "distinct_game_ids": 155403,
+      "distinct_opening_ids": 77800,
+      "game_id_prefix_rows": {
+        "256": 1000000,
+        "512": 1000000
+      },
+      "game_ids_with_multiple_opening_or_seed_labels": 0,
+      "manifest_paths": [
+        "objects/9b7db67a87025baf-turnover1to1.jnnw.gz",
+        "objects/acf3bbf4a28e7b44-turnover1to1.jsm.jsm1.gz"
+      ],
+      "records": 2000000,
+      "seeded": {
+        "0": 2000000
+      },
+      "uncompressed_sha256": [
+        "9b7db67a87025baf9115c72512312ac13ace076cef700c54ff1862f4ab240a2d",
+        "acf3bbf4a28e7b44a1077df06bca9658cd4b189fc4cf11ee7f56720661626682"
+      ]
+    }
+  },
+  "frontier_sha256": "16724d0cd8748f3f2980bb210524f246f4838bea871c34cfe0f64a7b9260ce44",
+  "historical_manifest_formats": {
+    "jnnw": 11
+  },
+  "historical_manifest_sha256": "e3ed9e2945dd3ff058868968d05343f85cf14ac6565f2180671cc44141768b19",
+  "jass_commit": "336bb98451a205266d6646c4d801027af4b30294",
+  "rows_with_sidecar_in_non_derived_census": 4000000,
+  "schema": "mtdp.r2_jsm1_audit.v1",
+  "scope": "reproducible row-index lineage; no original game logs or independent trajectories",
+  "snapshot_sha256": "e41ad549a2d6d2259b1db03bb384eb98a565ae63c127b1b0b067c3a948df332c",
+  "split": {
+    "holdout_mod": 10,
+    "holdout_openings": 7759,
+    "holdout_records": 199204,
+    "operation": "split",
+    "records": 2000000,
+    "schema": 1,
+    "seed": 577215,
+    "split_unit": "opening_id",
+    "tail_is_holdout": true,
+    "train_openings": 70041,
+    "train_records": 1800796
+  }
+}
