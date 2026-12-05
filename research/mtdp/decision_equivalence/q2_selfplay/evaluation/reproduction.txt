@@ -1,0 +1,1 @@
+Full catalogue, coverage, predictions, results and both score partitions independently reproduced byte-for-byte; Python hash seed 731 and Scan worker counts changed.
