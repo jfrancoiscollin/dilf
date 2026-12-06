@@ -1,0 +1,65 @@
+{
+  "counts": {
+    "families_test": 45,
+    "sides": {
+      "black": {
+        "actions": 8057,
+        "coverage": {
+          "a": 0.9995035372967606,
+          "b": 0.8745190517562368
+        },
+        "families": 45,
+        "positions": 678,
+        "supported_actions": {
+          "a": 8053,
+          "b": 7046
+        }
+      },
+      "white": {
+        "actions": 8422,
+        "coverage": {
+          "a": 0.999525053431489,
+          "b": 0.8689147470909523
+        },
+        "families": 45,
+        "positions": 698,
+        "supported_actions": {
+          "a": 8418,
+          "b": 7318
+        }
+      }
+    },
+    "size_and_support_gate_passed": true
+  },
+  "dependency_sha256": {
+    "mtdp-q2-v2/freeze.py": "b976df43219eb88a96361b3f7f3efcae6bb81d53e0846b550738f1efeccac319",
+    "mtdp-q2-v2/generate_and_audit.py": "fa6d098e8607eed01be46f318d4df8f42284b7f6e9c0502dbffdaeb8a1b4ed50",
+    "mtdp-q2/evaluation/rank.py": "23be53ee652634d6f1606a686156a2ec19844ea562f897b902983a91c8093c8c",
+    "mtdp-q2/evaluation/score.py": "4619252034134a67cbbd4b019f86c280b3bd1e5246ef71b97d9476e958777028",
+    "mtdp-q2/prospective/filter.py": "de89ba5ed3ed734be75b59e2dd545389e06892e4a43065bb55d3747695e784cf",
+    "mtdp-q2/repo/pedagogy/game.py": "9eb34e51f0f739a68248f56ee94cdc98e749df869eca423ce4c7313383eb9c38",
+    "mtdp-q2/repo/research/mtdp/decision_equivalence/action_relative_archive.py": "9f990588bc7280fa883c8927808cbcbaf635c452f18a11124868f98b635b5297",
+    "mtdp-q2/repo/research/mtdp/decision_equivalence/fmjd_fen.py": "4256d96511570e7076ba248c914f9081c20d018f16feb2528241edf370100bae",
+    "mtdp-q2/repo/research/mtdp/king_origin_correction.py": "505aa40b7cec130d09ef89c26b388c8133f8b84f5bce3807a1f3d6f9ecf289b3",
+    "mtdp-q2/repo/research/mtdp/pdn.py": "88faa4a952d363183113dc339bb2d9dc0272db44cbb5a723b7adcd38a7005008",
+    "mtdp-q2/repo/research/mtdp/r2_exact_census.py": "77bdea7021950a20725b351d1709f81e5b1d0c39e49d090368a4c6b7c0e361d1",
+    "mtdp-q2/repo/research/mtdp/r2_snapshot_diversity.py": "9013526c25c59c54577254f44a1afb9ae99be6fc67e823a27be33454b54fbb6f",
+    "mtdp-q2/scan/data/eval": "0e7161c38af605f5e367f3f8fe17525d1c40db722714c68921971b386e58abba",
+    "mtdp-q2/scan/scan.ini": "dc201a7debaf98bb869fb3d6b641adb219df71b0ea22004b2d9b6f51cdb69538",
+    "mtdp-q2/scan/scan_linux": "a634cbb44c9528eab277cdf6cdf8d29d506318ce5fba3f9bc69c2025b5941864"
+  },
+  "frozen_files": {
+    "ab-scoreblind.jsonl": "7dc176ff710a12fbb162cd8a392b9b1494b3ee123805f5d979e41bd466d95675",
+    "exclusions.jsonl": "d44bdf6ceac72a6dfc47ec20b3b10faf75794ee7967aee622aed6091859f0e2d",
+    "games.jsonl": "303001297a6694b365489463a7fd46be888fc411e2f97f294d8da075a03a685d",
+    "manifest.json": "2784142b614c3d1b2c205be032cc99b99dbf958e13b62ef7332042d526ec5ee7",
+    "positions-actions.jsonl": "bf0110ac4232cb16c9737c157a8a88be685e719543bc90a850c88c5ed7d4b439"
+  },
+  "no_scores_computed": true,
+  "python": "3.12.16",
+  "r2_manifest_sha256": {
+    "2026-11-21": "e41ad549a2d6d2259b1db03bb384eb98a565ae63c127b1b0b067c3a948df332c",
+    "recovered-2026-06-20": "e3ed9e2945dd3ff058868968d05343f85cf14ac6565f2180671cc44141768b19"
+  },
+  "schema": "MTDP-Q2-local-increment-prescore-freeze-v1"
+}
