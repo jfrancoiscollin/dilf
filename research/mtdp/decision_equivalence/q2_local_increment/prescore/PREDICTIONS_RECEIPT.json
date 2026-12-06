@@ -1,0 +1,23 @@
+{
+  "complete_match_diagnostic_primary": {
+    "L": 5,
+    "LCB": 2
+  },
+  "cpu_seconds": {
+    "feature_catalogue_read_plus_secondary": 0.16601860500000004,
+    "index_build": 0.13398870400000001,
+    "prediction_including_legacy_diagnostic": 2.372603137
+  },
+  "freeze_sha256": "ee2e9cfde4ddc2a6ee503d89ccdb43fe95e7e192cc1df8a1afdc73ab8c36572a",
+  "index_bytes": 168454,
+  "index_sha256": "60fa6edb16ef46b2218108508738ff7ff53466d3f2cc10f0cd48293f60df7592",
+  "n_predictions": 1376,
+  "predictions_sha256": "08439a53537025ba02e47a3ec8700bb439a2a7677842f1c7a239e058574d24d2",
+  "reference_scores_sha256": "154d914a28bf8db3d27302ab0fc577581e0356cee951d1f602071a83bc488dc0",
+  "reference_support_size": {
+    "a": 66,
+    "b": 1693
+  },
+  "test_scores_read": false,
+  "trainer_sha256": "e7ffe2f548f47354e0628d07a04d848c1aeaf5c8f031603d9c78dcf98ced54df"
+}
