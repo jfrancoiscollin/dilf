@@ -1,0 +1,357 @@
+{
+  "file_sha256": {
+    "exclusions.jsonl": "d44bdf6ceac72a6dfc47ec20b3b10faf75794ee7967aee622aed6091859f0e2d",
+    "games.jsonl": "303001297a6694b365489463a7fd46be888fc411e2f97f294d8da075a03a685d",
+    "positions-actions.jsonl": "bf0110ac4232cb16c9737c157a8a88be685e719543bc90a850c88c5ed7d4b439"
+  },
+  "generated_families": 128,
+  "generated_games": 512,
+  "historical_confirmed_canonical_positions": 483454,
+  "historical_registry_complete": false,
+  "historical_registry_sha256": "5cb424740ca8b3c1629b81a7add1b71420f9842cc8d321e82ef7ec926932fcb7",
+  "historical_sources": [
+    {
+      "file": "Bourges2-Seilh.pdn",
+      "games": 4,
+      "prefix_audit": {
+        "checked": 4
+      },
+      "sha256": "27411973b10bb5f21346601958cb47f17afa6dbb2013f336a1d940053eaf9831"
+    },
+    {
+      "file": "Drancy-Mirepoix.pdn",
+      "games": 4,
+      "prefix_audit": {
+        "checked": 4
+      },
+      "sha256": "c23bced8c52d0928bf9502c05f1f6ab91a9a523b70489aa938cc3de7ba4ea7b9"
+    },
+    {
+      "file": "mtdp-lidraughts-0gB7ETSW.pdn",
+      "games": 81,
+      "prefix_audit": {
+        "checked": 74,
+        "short": 7
+      },
+      "sha256": "cdf0ef2f69fddaec1994c54448479b2599bcaf3a343d5d500c43ae03b19f03f4"
+    },
+    {
+      "file": "mtdp-lidraughts-3onq5G6G.pdn",
+      "games": 244,
+      "prefix_audit": {
+        "checked": 243,
+        "short": 1
+      },
+      "sha256": "617c09fd64895705d19b6290b116439b3adf52fef2858442d0ee724ec051d1de"
+    },
+    {
+      "file": "mtdp-lidraughts-CARZrQpl.pdn",
+      "games": 1831,
+      "prefix_audit": {
+        "checked": 1775,
+        "short": 56
+      },
+      "sha256": "a34147699ed795e6225a95a20d9fb18015d7ef3afa54602576c0073ca7824e1d"
+    },
+    {
+      "file": "mtdp-lidraughts-GYEtKzUg.pdn",
+      "games": 165,
+      "prefix_audit": {
+        "checked": 156,
+        "short": 9
+      },
+      "sha256": "a41595e71352397ac2fdda7c8a92fab455a6074969b764d4ee2caa3306da302b"
+    },
+    {
+      "file": "mtdp-lidraughts-KXaMpuNe.pdn",
+      "games": 162,
+      "prefix_audit": {
+        "checked": 156,
+        "short": 6
+      },
+      "sha256": "0d7dd28d9c0389185b4c9fc162093c10a1558c7909bf1be70d07bd95a32edb6c"
+    },
+    {
+      "file": "mtdp-lidraughts-L4F4P5R8.pdn",
+      "games": 44,
+      "prefix_audit": {
+        "checked": 41,
+        "short": 3
+      },
+      "sha256": "e8a5ae26d1f376a131077521a437500782fea38771c53cbdb0dbae4916d0bb34"
+    },
+    {
+      "file": "mtdp-lidraughts-LAYRsqON.pdn",
+      "games": 92,
+      "prefix_audit": {
+        "checked": 90,
+        "short": 2
+      },
+      "sha256": "3d355104e50209af40013c294065b54551d9b6796ee93a69fe45b27f67b01ce4"
+    },
+    {
+      "file": "mtdp-lidraughts-MIDBy9dl.pdn",
+      "games": 209,
+      "prefix_audit": {
+        "checked": 202,
+        "short": 7
+      },
+      "sha256": "c628f3e178669491138a01ed3a584616df08e98510cc878b3fa557653ddaf33e"
+    },
+    {
+      "file": "mtdp-lidraughts-MoXhmT9b.pdn",
+      "games": 155,
+      "prefix_audit": {
+        "checked": 145,
+        "short": 10
+      },
+      "sha256": "c1182cee70dfd7ac9627191f482bd00b0242ccc37bd1d96278efbcd6358aa1c2"
+    },
+    {
+      "file": "mtdp-lidraughts-MtDQWBNR.pdn",
+      "games": 151,
+      "prefix_audit": {
+        "checked": 146,
+        "short": 5
+      },
+      "sha256": "a2bb40dea7e5b395ca18d8bbd78f16aeb7a8714050732473f10e2056a9607c1b"
+    },
+    {
+      "file": "mtdp-lidraughts-Z3s40c6H.pdn",
+      "games": 66,
+      "prefix_audit": {
+        "checked": 62,
+        "short": 4
+      },
+      "sha256": "a8f2c913eb92f5a501deebc9e6ebda275db8184cb22e3456149b54afb1000bea"
+    },
+    {
+      "file": "mtdp-lidraughts-eo66EN9z.pdn",
+      "games": 263,
+      "prefix_audit": {
+        "checked": 249,
+        "short": 14
+      },
+      "sha256": "38d352e824420f11429f02c9fd4030d211355915a2626968fdc336bf487eadbf"
+    },
+    {
+      "file": "mtdp-lidraughts-fFgE7oED.pdn",
+      "games": 157,
+      "prefix_audit": {
+        "checked": 143,
+        "short": 14
+      },
+      "sha256": "916639e4daf7fae419bd4a9bb4a3530ce62f3eb40ea97f7582762e6cebf68de2"
+    },
+    {
+      "file": "mtdp-lidraughts-iPQl7g7q.pdn",
+      "games": 199,
+      "prefix_audit": {
+        "checked": 190,
+        "short": 9
+      },
+      "sha256": "e5e460c4e5be288f1b5e049ae28e91ab1b5661cbe893a7d3d1bcfbde2861772e"
+    },
+    {
+      "file": "mtdp-lidraughts-l45uk39x.pdn",
+      "games": 72,
+      "prefix_audit": {
+        "checked": 71,
+        "short": 1
+      },
+      "sha256": "6e5ff944f2be0b7d0c0d5ff7451f39bf4b97ec3202643b78205bb7b1441752b4"
+    },
+    {
+      "file": "mtdp-lidraughts-pRW2Ahpz.pdn",
+      "games": 99,
+      "prefix_audit": {
+        "checked": 97,
+        "short": 2
+      },
+      "sha256": "ca2e16eff5d95e8b940b9f322537e0d5b7af299f9b378c4b09f1dd6f1d0a760d"
+    },
+    {
+      "file": "mtdp-lidraughts-uG0fGZzB.pdn",
+      "games": 69,
+      "prefix_audit": {
+        "checked": 66,
+        "short": 3
+      },
+      "sha256": "60aea524ac2aa7e0acbf389eb398ec94bdf525a73857c118db2c214d6c1311c9"
+    },
+    {
+      "file": "mtdp-lidraughts-xAnBIxHN.pdn",
+      "games": 141,
+      "prefix_audit": {
+        "checked": 136,
+        "short": 5
+      },
+      "sha256": "da0b311c9c1b5d3fa73c229a754ef4a4294cfc46fb94dafc8e56ff258c03d834"
+    },
+    {
+      "file": "mtdp-lidraughts-xmzj1bLG.pdn",
+      "games": 141,
+      "prefix_audit": {
+        "checked": 137,
+        "short": 4
+      },
+      "sha256": "52e6cb89719d183a8f00454a1be9f944d3dc7cdc9f18b5cd66f99632e16b4653"
+    },
+    {
+      "file": "pcblues_games.pdn",
+      "games": 26,
+      "prefix_audit": {
+        "checked": 26
+      },
+      "sha256": "025ad0a1a9ddcf508e3284eef65eb1cf76ebf7763d1241a127432f99eac3d8be"
+    },
+    {
+      "file": "mtdp-lidraughts-P1RUlfJc.pdn",
+      "games": 241,
+      "prefix_audit": {
+        "checked": 233,
+        "short": 8
+      },
+      "sha256": "c1c23993b39da11442e2f4bc8cb5cbf8f9fb2713463be5b981d95a190cd68439"
+    },
+    {
+      "file": "mtdp-lidraughts-s7ahYqL4.pdn",
+      "games": 147,
+      "prefix_audit": {
+        "checked": 140,
+        "short": 7
+      },
+      "sha256": "e90a9926b1b1d740a1d8c0eb2b430f8f6a0293446e5e8c593f0a32ab745700c7"
+    },
+    {
+      "file": "mtdp-lidraughts-D9PF2OSW.pdn",
+      "games": 61,
+      "prefix_audit": {
+        "checked": 60,
+        "short": 1
+      },
+      "sha256": "f22cde28cbc0ffffebc632cb6e0f7b9945d6639e46030ab00f20ac71af6bca6b"
+    }
+  ],
+  "partition_families_before_exclusions": {
+    "reference": 64,
+    "test": 64
+  },
+  "plies": 46675,
+  "prescore_counts": {
+    "reference": {
+      "black": {
+        "dispositions": {
+          "historical_opening_family": 527,
+          "kept": 1007
+        },
+        "families_primary": 42,
+        "kept": 1007,
+        "legal_actions": 9190,
+        "primary": 668,
+        "raw_primary_upper_bound": 1003,
+        "reasons_nonexclusive": {
+          "historical_opening_family": 527
+        },
+        "structural_fallbacks": {
+          "capture": 273,
+          "king": 86,
+          "promotion": 18,
+          "under_four_actions": 274
+        }
+      },
+      "white": {
+        "dispositions": {
+          "historical_opening_family": 527,
+          "kept": 1006,
+          "r2_board_or_symmetry": 1
+        },
+        "families_primary": 42,
+        "kept": 1006,
+        "legal_actions": 9053,
+        "primary": 672,
+        "raw_primary_upper_bound": 1012,
+        "reasons_nonexclusive": {
+          "historical_opening_family": 527,
+          "r2_board_or_symmetry": 1
+        },
+        "structural_fallbacks": {
+          "capture": 269,
+          "king": 85,
+          "promotion": 16,
+          "under_four_actions": 269
+        }
+      }
+    },
+    "test": {
+      "black": {
+        "dispositions": {
+          "historical_opening_family": 456,
+          "kept": 1080
+        },
+        "families_primary": 45,
+        "kept": 1080,
+        "legal_actions": 9651,
+        "primary": 678,
+        "raw_primary_upper_bound": 978,
+        "reasons_nonexclusive": {
+          "historical_opening_family": 456
+        },
+        "structural_fallbacks": {
+          "capture": 307,
+          "king": 124,
+          "promotion": 22,
+          "under_four_actions": 305
+        }
+      },
+      "white": {
+        "dispositions": {
+          "historical_opening_family": 456,
+          "kept": 1080
+        },
+        "families_primary": 45,
+        "kept": 1080,
+        "legal_actions": 9867,
+        "primary": 698,
+        "raw_primary_upper_bound": 1003,
+        "reasons_nonexclusive": {
+          "historical_opening_family": 456
+        },
+        "structural_fallbacks": {
+          "capture": 292,
+          "king": 117,
+          "promotion": 23,
+          "under_four_actions": 291
+        }
+      }
+    }
+  },
+  "prior_cohort_sha256": "ded9cea95ff75958dbe6482a5905d0b5232c7abae37662dd4b394f79a5fe2124",
+  "protocol_commit": "97dfb76ea0b2cd104535577f5964c5cb07be36a0",
+  "protocol_sha256": "30b7d263c39aca3e2cc938964aab30931613b204ca21dc79f0499884bb3a4fdf",
+  "r2_candidate_keys_overlapping": 1,
+  "r2_rows_checked": {
+    "2026-11-21": {
+      "files": 85,
+      "rows": 13549391
+    },
+    "recovered-2026-06-20": {
+      "files": 11,
+      "rows": 16610792
+    }
+  },
+  "schema": "mtdp-q2-local-increment-v1-prescore",
+  "score_computed": false,
+  "source_sha256": {
+    "generator": "fa6d098e8607eed01be46f318d4df8f42284b7f6e9c0502dbffdaeb8a1b4ed50",
+    "historic_generator": "ee547d7660bce309e2c36e4b418059ff3b6b52a7d80a877b212fbf6933d352e0",
+    "registry_archive": "51e75c65a6892081d550a6266f5825c912022e4c20cdf015e20a8f55aa26ab2a",
+    "rules_raw": "5855ceae76fc7db243af85c61508d9505e17904925b9f73d79ed327296690394"
+  },
+  "terminations": {
+    "no_legal_move": 471,
+    "ply_cap": 41
+  },
+  "test_families_primary_either_colour": 45,
+  "unique_trajectories": 512
+}
