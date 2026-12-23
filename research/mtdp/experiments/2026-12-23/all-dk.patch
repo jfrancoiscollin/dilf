@@ -1,0 +1,556 @@
+--- a/src/scan_eval.cpp
++++ b/src/scan_eval.cpp
+@@ -1,3 +1,4 @@
++#include "distance.hpp"
+ // SPDX-License-Identifier: AGPL-3.0-or-later
+ // Copyright (c) 2026 Jean-François Collin
+ 
+@@ -136,12 +137,17 @@
+ struct EvalMasks {
+     std::array<Bitboard, 10> row{};
+     std::array<Bitboard, 10> col{};
++    std::array<Bitboard, 4> rbits{}, cbits{};
+     Bitboard left{0};
+     Bitboard right{0};
+     EvalMasks() noexcept {
+         for (int s = 1; s <= 50; ++s) {
+             const Square sq = static_cast<Square>(s);
+             const Bitboard bit = Bitboard{1} << square_to_bit(sq);
++            for(int k=0;k<4;++k) {
++                if(row_of(sq)&(1<<k)) rbits[k]|=bit;
++                if(col_of(sq)&(1<<k)) cbits[k]|=bit;
++            }
+             row[static_cast<std::size_t>(row_of(sq))] |= bit;
+             col[static_cast<std::size_t>(col_of(sq))] |= bit;
+             (col_of(sq) < 5 ? left : right) |= bit;
+@@ -149,6 +155,11 @@
+     }
+ };
+ const EvalMasks g_emasks;
++int sum_coords(Bitboard b,const std::array<Bitboard,4>& masks) noexcept {
++    return popcount(b&masks[0])+2*popcount(b&masks[1])+
++           4*popcount(b&masks[2])+8*popcount(b&masks[3]);
++}
++
+ 
+ // Scan's tempo-based game stage : wmg = tempo / 300, tempo = total MEN advancement
+ // (Σ white-men row + Σ black-men (9−row)). Both fully-developed sides at the FMJD
+@@ -158,11 +169,7 @@
+     const Bitboard wm = pos.white_men(), bm = pos.black_men();
+     // Σ_white row + Σ_black (9−row) = Σ_r r·(pc(wm&row_r) − pc(bm&row_r)) + 9·pc(bm).
+     long tempo = 9L * popcount(bm);
+-    for (int r = 1; r < 10; ++r) {
+-        tempo += static_cast<long>(r)
+-               * (popcount(wm & g_emasks.row[static_cast<std::size_t>(r)])
+-                  - popcount(bm & g_emasks.row[static_cast<std::size_t>(r)]));
+-    }
++    tempo += sum_coords(wm,g_emasks.rbits)-sum_coords(bm,g_emasks.rbits);
+     const double w = static_cast<double>(tempo) / 300.0;
+     return w < 0.0 ? 0.0 : (w > 1.0 ? 1.0 : w);
+ }
+@@ -345,16 +352,7 @@
+             const float c = static_cast<float>(col_of(s));
+             return (4.5f - std::fabs(r - 4.5f)) + (4.5f - std::fabs(c - 4.5f));
+         };
+-        auto min_dist = [](Square ks, Bitboard targets) -> int {
+-            const int kr = row_of(ks), kc = col_of(ks);
+-            int best = 9;
+-            for (Bitboard b = targets; b; ) {
+-                const Square t = pop_lsb(b);
+-                const int d = std::max(std::abs(row_of(t) - kr), std::abs(col_of(t) - kc));
+-                if (d < best) best = d;
+-            }
+-            return best;
+-        };
++        auto min_dist = [](Square ks, Bitboard targets) -> int { return distance::hybrid(ks, targets); };
+         const Bitboard whites = pos.white_men() | pos.white_kings();
+         const Bitboard blacks = pos.black_men() | pos.black_kings();
+         float bk_c = 0, wk_c = 0, bk_p = 0, wk_p = 0;
+@@ -420,12 +418,7 @@
+ #ifdef JASS_SCAN_PARITY
+     // Scan parity : absolute men-skew (lopsided wings) + king material split.
+     auto skew_abs = [](Bitboard men) -> float {
+-        // Σ(2·col − 9) = Σ_c (2c−9)·popcount(men & col_c). Same integer sum.
+-        long s = 0;
+-        for (int c = 0; c < 10; ++c)
+-            s += static_cast<long>(2 * c - 9)
+-               * popcount(men & g_emasks.col[static_cast<std::size_t>(c)]);
+-        return static_cast<float>(s < 0 ? -s : s);
++        return static_cast<float>(std::abs(2*sum_coords(men,g_emasks.cbits)-9*popcount(men)));
+     };
+     out[EXTRA_BK_SKEWABS] = skew_abs(pos.black_men());
+     out[EXTRA_WK_SKEWABS] = skew_abs(pos.white_men());
+@@ -564,6 +557,17 @@
+     if (const char* e = std::getenv("JASS_DENSE_REMAP"); e && e[0] == '1') {
+         compact_scan_weights(w);
+     }
++    if (w.remap.empty() &&
++            w.remap8.empty() && w.fm_rank == 0) {
++        bool fit = true;
++        for (auto v : w.pat)
++            if(v.mg < -32768 || v.mg > 32767 || v.eg < -32768 || v.eg > 32767) {fit=false;break;}
++        if(fit) {
++            w.mtdp_pat16.reserve(w.pat.size());
++            for(auto v : w.pat) w.mtdp_pat16.push_back({static_cast<std::int16_t>(v.mg), static_cast<std::int16_t>(v.eg)});
++            std::vector<PatPair>().swap(w.pat);
++        }
++    }
+     return w;
+ }
+ 
+@@ -636,6 +640,16 @@
+             smg += pw.mg;
+             seg += pw.eg;
+         }
++    } else if (!w_.mtdp_pat16.empty()) {
++        for (std::size_t i = 0; i < PF && i < pattern_jass::NUM_PATTERNS; ++i)
++            __builtin_prefetch(&w_.mtdp_pat16[cols[i]]);
++        for (std::size_t i = 0; i < pattern_jass::NUM_PATTERNS; ++i) {
++            if (i + PF < pattern_jass::NUM_PATTERNS)
++                __builtin_prefetch(&w_.mtdp_pat16[cols[i + PF]]);
++            const PatPair16& pw = w_.mtdp_pat16[cols[i]];
++            smg += pw.mg;
++            seg += pw.eg;
++        }
+     } else {
+         for (std::size_t i = 0; i < PF && i < pattern_jass::NUM_PATTERNS; ++i)
+             __builtin_prefetch(&w_.pat[cols[i]]);
+@@ -649,6 +663,29 @@
+     }
+     double pat_mg = static_cast<double>(smg), pat_eg = static_cast<double>(seg);
+ 
++    double ext_mg=0.0,ext_eg=0.0;
++#if defined(JASS_SCAN_PARITY)
++    if(!(pos.black_kings()|pos.white_kings())) {
++        const auto bm=pos.black_men(), wm=pos.white_men();
++        const int nb=popcount(bm),nw=popcount(wm);
++        const auto empty=pos.empties();
++        const int mb=popcount(shift_sw(bm)&empty)+popcount(shift_se(bm)&empty);
++        const int mw=popcount(shift_nw(wm)&empty)+popcount(shift_ne(wm)&empty);
++        const int balb=2*popcount(bm&g_emasks.left)-nb;
++        const int balw=2*popcount(wm&g_emasks.left)-nw;
++        const int skb=std::abs(2*sum_coords(bm,g_emasks.cbits)-9*nb);
++        const int skw=std::abs(2*sum_coords(wm,g_emasks.cbits)-9*nw);
++        const auto add=[&](int i,int x){
++            ext_mg+=static_cast<double>(w_.ext_mg[i])*static_cast<double>(x);
++            ext_eg+=static_cast<double>(w_.ext_eg[i])*static_cast<double>(x);
++        };
++        add(EXTRA_BLACK_MEN,nb); add(EXTRA_WHITE_MEN,nw);
++        add(EXTRA_BLACK_MOB,mb); add(EXTRA_WHITE_MOB,mw);
++        add(EXTRA_BLACK_BAL,balb); add(EXTRA_WHITE_BAL,balw);
++        add(EXTRA_BK_SKEWABS,skb); add(EXTRA_WK_SKEWABS,skw);
++    } else
++#endif
++    {
+     // Dense extras (king PST, material, mobility, balance).
+     std::array<float, NUM_EXTRAS> extras{};
+     compute_extras(pos, extras);
+@@ -658,7 +695,6 @@
+     // byte-identical (x+0.0 == x) : iterate the king squares (ascending bit →
+     // ascending index, black [0..49] then white [50..99]) for the PST one-hots,
+     // then the dense tail [100..NUM_EXTRAS). Skips the ~96 zero FMAs per node.
+-    double ext_mg = 0.0, ext_eg = 0.0;
+     for (Bitboard b = pos.black_kings(); b; ) {
+         const std::size_t e =
+             static_cast<std::size_t>(EXTRA_BK_PST_BASE + square_to_bit(pop_lsb(b)));
+@@ -678,6 +714,7 @@
+         ext_eg += static_cast<double>(w_.ext_eg[e]) * x;
+     }
+ 
++    }
+     // Phase interpolation : sharpenable ramp (default = legacy stage/40).
+ #ifdef JASS_TEMPO_STAGE
+     const double wmg = tempo_wmg(pos);            // Scan's man-advancement phase
+--- a/src/scan_eval.hpp
++++ b/src/scan_eval.hpp
+@@ -248,7 +248,10 @@
+ // format is unchanged (still [pat_mg | pat_eg] blocks) — the loader interleaves.
+ struct PatPair { std::int32_t mg = 0, eg = 0; };
+ 
++struct PatPair16 { std::int16_t mg = 0, eg = 0; };
++
+ struct ScanWeights {
++    std::vector<PatPair16> mtdp_pat16;
+     std::uint32_t scale = 1000;
+     std::vector<PatPair> pat;           // size n_pat, pat[i] = {mg_i, eg_i}
+     // B2 V1 — optional in-memory dense compaction (env JASS_DENSE_REMAP=1).
+@@ -299,7 +302,7 @@
+ 
+     std::uint32_t scale() const noexcept { return w_.scale; }
+     std::size_t   count() const noexcept {
+-        return 2 * (w_.pat.size() + NUM_EXTRAS);
++        return 2 * ((w_.mtdp_pat16.empty()?w_.pat.size():w_.mtdp_pat16.size()) + NUM_EXTRAS);
+     }
+ 
+ private:
+--- a/src/movegen.cpp
++++ b/src/movegen.cpp
+@@ -38,6 +38,12 @@
+ 
+ namespace {
+ 
++constexpr int mtdp_sq(int r,int c){return r>=0&&r<10&&c>=0&&c<10&&(r+c)%2?1+r*5+c/2:0;}
++constexpr auto mtdp_rays=[](){std::array<std::array<Bitboard,4>,51>a{};int dr[]={-1,-1,1,1},dc[]={-1,1,-1,1};for(int s=1;s<=50;s++){int r=(s-1)/5,c=((s-1)%5)*2+(r%2==0);for(int d=0;d<4;d++)for(int i=1;i<=9;i++){int q=mtdp_sq(r+i*dr[d],c+i*dc[d]);if(!q)break;a[s][d]|=1ULL<<(q-1);}}return a;}();
++inline Square mtdp_first(Bitboard b,int d){return static_cast<Square>(d<2?64-std::countl_zero(b):1+std::countr_zero(b));}
++inline Bitboard mtdp_prefix(int s,int d,Bitboard occ){Bitboard ray=mtdp_rays[s][d];auto hits=ray&occ;if(hits){auto q=mtdp_first(hits,d);ray&=~(square_bb(q)|mtdp_rays[q][d]);}return ray;}
++inline Square mtdp_pop(Bitboard& b,int d){auto q=mtdp_first(b,d);b&=~square_bb(q);return q;}
++
+ // Per-chain DFS state. `friend_bb`/`enemy_bb` are immutable for a single
+ // piece's exploration; `captured_bb`/`captured_list` track the running chain.
+ struct CaptureCtx {
+@@ -120,47 +126,18 @@
+ }
+ 
+ void extend_king_captures(CaptureCtx& ctx) {
+-    bool extended = false;
+-
+-    for (Dir d : ALL_DIRS) {
+-        // Slide from cur_sq through empty squares until we hit a piece,
+-        // using the pre-computed king ray table.
+-        const KingRay& scan_ray = king_ray(ctx.cur_sq, d);
+-        for (std::uint8_t si = 0; si < scan_ray.length; ++si) {
+-            const Square scan = scan_ray.squares[si];
+-            // Friend (other than the piece's vacated origin) blocks this ray.
+-            if (test(ctx.friend_bb, scan) && scan != ctx.from_sq) break;
+-            // An enemy: capturable iff not already in the chain.
+-            if (test(ctx.enemy_bb, scan)) {
+-                if (test(ctx.captured_bb, scan)) break;  // blocked, not re-capture
+-
+-                const Square over = scan;
+-                set(ctx.captured_bb, over);
+-                ++ctx.captured_count;
+-
+-                // For each empty landing square strictly past `over`, recurse.
+-                const KingRay& land_ray = king_ray(over, d);
+-                for (std::uint8_t li = 0; li < land_ray.length; ++li) {
+-                    const Square land = land_ray.squares[li];
+-                    if (landing_blocked(ctx, land)) break;
+-                    const Square saved = ctx.cur_sq;
+-                    ctx.cur_sq         = land;
+-                    extended           = true;
+-
+-                    extend_king_captures(ctx);
+-
+-                    ctx.cur_sq = saved;
+-                }
+-
+-                --ctx.captured_count;
+-                clear(ctx.captured_bb, over);
+-                break;  // No more captures possible past `over` in this dir.
+-            }
+-            // Empty square (or our own vacated origin): keep sliding.
+-        }
++    bool extended=false;
++    const Bitboard occ=ctx.occ&~square_bb(ctx.from_sq);
++    for(int d=0;d<4;d++){
++        Bitboard hits=mtdp_rays[ctx.cur_sq][d]&occ;if(!hits)continue;
++        const Square over=mtdp_first(hits,d);
++        if(!test(ctx.enemy_bb,over)||test(ctx.captured_bb,over))continue;
++        Bitboard lands=mtdp_prefix(over,d,occ);if(!lands)continue;
++        set(ctx.captured_bb,over);++ctx.captured_count;
++        while(lands){const Square land=mtdp_pop(lands,d);const Square saved=ctx.cur_sq;ctx.cur_sq=land;extended=true;extend_king_captures(ctx);ctx.cur_sq=saved;}
++        --ctx.captured_count;clear(ctx.captured_bb,over);
+     }
+-
+-    if (!extended && ctx.captured_count > 0) emit_chain(ctx);
++    if(!extended&&ctx.captured_count>0)emit_chain(ctx);
+ }
+ 
+ void generate_captures(const Position& pos, MoveList& out) {
+@@ -182,9 +159,10 @@
+     // nothing. Computed as O(1) bitboard ops via brick-layout-aware
+     // `reach_all_dirs` (cf bitboard.hpp), replacing the iterate-and-set
+     // loop that was ~4×popcount(enemy) ops.
+-    const Bitboard enemy_reach = reach_all_dirs(ctx.enemy_bb);
+-
+-    Bitboard threat_men = pos.men_of(ctx.us) & enemy_reach;
++    const Bitboard empty = (~ctx.occ) & PLAYABLE_BB;
++    const Bitboard enemy = ctx.enemy_bb;
++    const Bitboard starts = shift_nw(shift_nw(empty)&enemy) | shift_ne(shift_ne(empty)&enemy) | shift_sw(shift_sw(empty)&enemy) | shift_se(shift_se(empty)&enemy);
++    Bitboard threat_men = pos.men_of(ctx.us) & starts;
+ 
+     // Early-skip : when we have no kings and no man is adjacent to any
+     // enemy, there is no possible capture in this position. Skip the
+@@ -349,25 +327,9 @@
+        | (shift_se(shift_se(men) & enemy) & empty)) != 0)
+         return true;
+ 
+-    // King captures : slide through empties along each ray; the first PIECE hit,
+-    // if it is an ENEMY with an empty square immediately beyond, is capturable.
+-    Bitboard kings = pos.kings_of(us);
+-    while (kings) {
+-        const Square from = pop_lsb(kings);
+-        for (Dir d : ALL_DIRS) {
+-            const KingRay& ray = king_ray(from, d);
+-            for (std::uint8_t i = 0; i < ray.length; ++i) {
+-                const Square sc = ray.squares[i];
+-                if (test(friend_bb, sc)) break;            // own piece blocks the ray
+-                if (test(enemy, sc)) {                      // enemy on the ray
+-                    const KingRay& lr = king_ray(sc, d);
+-                    if (lr.length > 0 && !test(occ, lr.squares[0])) return true;
+-                    break;                                  // backed enemy / edge: no capture this dir
+-                }
+-                // empty square : keep sliding
+-            }
+-        }
+-    }
++    // C: first blocker along each ray; landing immediately beyond must be empty.
++    Bitboard kings=pos.kings_of(us);
++    while(kings){const Square from=pop_lsb(kings);for(int d=0;d<4;++d){Bitboard hits=mtdp_rays[from][d]&occ;if(!hits)continue;Square q=mtdp_first(hits,d);if(!test(enemy,q))continue;auto suffix=mtdp_rays[q][d];if(suffix && test(empty,mtdp_first(suffix,d)))return true;}}
+     return false;
+ }
+ 
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -33,7 +33,18 @@
+ #include <utility>
+ #include <vector>
+ 
++#include <optional>
++#include <memory>
++#include <cassert>
+ namespace jass {
++#ifdef L_PROFILE
++thread_local uint64_t l_eligible=0,l_cmp_full=0,l_cmp_done=0,l_order_calls=0;
++#endif
++#ifdef R_PROFILE
++thread_local uint64_t r_orders=0,r_tiny=0,r_capt=0,r_skipped_cmp=0,r_tt_cmp=0;
++#endif
++
++
+ 
+ namespace {
+ 
+@@ -234,7 +245,18 @@
+ // History heuristic: a flat from/to table accumulates a depth^2 bonus every
+ // time a quiet move causes a beta cutoff. Quiet moves with the highest
+ // history are tried first among the rest.
++// Own one stable buffer for each simultaneously live mutable list.
++// A lease uses active nesting, not logical ply (reentry/verification may reuse ply).
++struct MoveListPool {
++    std::vector<std::unique_ptr<MoveList>> slots;
++    std::size_t active=0;
++    MoveList& take(){if(active==slots.size())slots.emplace_back(std::make_unique<MoveList>());auto& list=*slots[active++];list.clear();return list;}
++    void release(MoveList* list) noexcept {assert(active && slots[active-1].get()==list);--active;}
++    ~MoveListPool(){assert(active==0);}
++    struct Lease {MoveListPool& pool;MoveList& list;explicit Lease(MoveListPool&p):pool(p),list(p.take()){}~Lease(){pool.release(&list);}Lease(const Lease&)=delete;Lease& operator=(const Lease&)=delete;};
++};
+ struct Searcher {
++    MoveListPool move_pool;
+     TranspositionTable* tt{nullptr};
+     std::uint64_t       nodes{0};
+     std::uint64_t       cutoffs{0};            // DIAG #1 : beta cutoffs totaux
+@@ -366,7 +388,7 @@
+     int negamax    (const Position& pos, int depth, int ply, int alpha, int beta);
+     int quiescence (const Position& pos,            int ply, int alpha, int beta,
+                     int forcing_left = 0, int promo_left = 0, int threat_left = 0,
+-                    int sac_left = 0);
++                    int sac_left = 0, const MoveList* precomputed = nullptr);
+ 
+     // Wrap the leaf eval so the rest of the code doesn't have to branch.
+     // When `mlpq_nnue` is set, the per-ply accumulator is up-to-date
+@@ -558,9 +580,36 @@
+                         const Move& prev_move) {
+     BD_TIME(move_ordering);
+     const std::size_t n = moves.size();
++#ifdef R_PROFILE
++    ++r_orders;
++#endif
++#ifdef R1
++    if(n<=1){
++#ifdef R_PROFILE
++        ++r_tiny;
++#endif
++        return;
++    }
++    if(moves[0].is_capture()){
++#ifdef R_PROFILE
++        ++r_capt; r_skipped_cmp+=n*(n-1)/2;
++#endif
++        if(tt_hit)for(std::size_t i=0;i<n;++i){
++#ifdef R_PROFILE
++            ++r_tt_cmp;
++#endif
++            if(moves[i]==tt_move){if(i)std::swap(moves[0],moves[i]);break;}
++        }
++        return;
++    }
++#endif
+     // Keep the allocation-free hot path for normal branching, but never index
+     // past the fixed stack buffer when a pathological capture fan exceeds 256.
++#ifdef R2
++    std::array<int, 256> stack_scores;
++#else
+     std::array<int, 256> stack_scores{};
++#endif
+     std::vector<int> overflow_scores;
+     int* scores = stack_scores.data();
+     if (n > stack_scores.size()) {
+@@ -619,7 +668,8 @@
+ }
+ 
+ int Searcher::quiescence(const Position& pos, int ply, int alpha, int beta,
+-                         int forcing_left, int promo_left, int threat_left, int sac_left) {
++                         int forcing_left, int promo_left, int threat_left, int sac_left,
++                         const MoveList* precomputed) {
+     if (stopped) return 0;
+     ++qnodes;
+     ++qsearch_calls;
+@@ -643,10 +693,22 @@
+     if (check_exact_node_budget()) return finish(0, "qsearch_node_limit");
+     if ((nodes & 0x3FF) == 0 && check_stop()) return finish(0, "qsearch_stop");
+ 
+-    MoveList moves;
+-    gen_moves(pos, moves);
++    std::optional<MoveListPool::Lease> owned;
++    bool deferred_calm=false;
++    if (!precomputed) {
++        if (!trace && forcing_left<=0 && promo_left<=0 && (threat_left<=0 || ply>=MAX_PLY-4)) {
++            if (!has_any_capture(pos)) {
++                const Color us=pos.side_to_move();const Bitboard men=pos.men_of(us), kings=pos.kings_of(us);
++                const Bitboard quiet=(us==Color::White ? shift_nw(men)|shift_ne(men) : shift_sw(men)|shift_se(men)) | reach_all_dirs(kings);
++                if (quiet & pos.empties()) {deferred_calm=true;}
++            }
++        }
++        if (!deferred_calm) {owned.emplace(move_pool);gen_moves(pos,owned->list);}
++    }
++    static const MoveList empty_moves;
++    const MoveList& moves = precomputed ? *precomputed : deferred_calm ? empty_moves : owned->list;
+     if (trace) trace->qsearch_legal_moves = moves.size();
+-    if (moves.empty()) {
++    if (!deferred_calm && moves.empty()) {
+         ++terminal_hits;
+         if (depth_one_trace) ++depth_one_trace->terminal_hits;
+         if (trace) trace->terminal_hit = true;
+@@ -656,7 +718,7 @@
+     // generate_legal_moves either returns *all* maximum-length captures or
+     // *all* quiet moves — never a mix. So a single check on the first move
+     // tells us whether the position is calm.
+-    if (!moves[0].is_capture()) {
++    if (deferred_calm || !moves[0].is_capture()) {
+         if (trace)
+             trace->qsearch_opponent_threat =
+                 has_any_capture(pos, opposite(pos.side_to_move()));
+@@ -719,10 +781,11 @@
+                 ? "qsearch_stand_pat_beta_cutoff" : "qsearch_stand_pat");
+         int best = stand;
+         if (best > alpha) alpha = best;
+-        for (const auto& m : moves) {                    // forcing/promo : all quiet
+-            const Position child   = after_timed(pos, m);
+-            const bool     is_sac  = forcing_left > 0 && qs_leaves_forced_capture(child);
+-            const bool     is_promo= promo_left   > 0 && qs_promo_progress(pos, m, promo_left);
++        if (forcing_left > 0 || promo_left > 0) for (const auto& m : moves) {             // forcing/promo : all quiet
++            const bool is_promo = promo_left > 0 && qs_promo_progress(pos, m, promo_left);
++            if (forcing_left <= 0 && !is_promo) { continue; }
++            const Position child = after_timed(pos, m);
++            const bool is_sac = forcing_left > 0 && qs_leaves_forced_capture(child);
+             if (!is_sac && !is_promo) continue;
+             if (trace) ++trace->qsearch_moves_searched;
+             push_accumulator(ply, pos, m, child);
+@@ -735,7 +798,8 @@
+         }
+         // Scan's SELECTIVE sacrifices (a handful of positional man sacs).
+         if (sacs_on && alpha < beta) {
+-            MoveList sacs;
++            MoveListPool::Lease sac_lease(move_pool);
++            MoveList& sacs=sac_lease.list;
+             scan_add_sacs(pos, sacs);
+             if (trace) trace->qsearch_selective_sacs = sacs.size();
+             for (std::size_t i = 0; i < sacs.size(); ++i) {
+@@ -896,7 +960,8 @@
+ 
+     // 2. Mate / leaf detection. At the horizon we hand off to quiescence
+     //    so a forced capture pending at the leaf is not silently misvalued.
+-    MoveList moves;
++    MoveListPool::Lease negamax_lease(move_pool);
++    MoveList& moves=negamax_lease.list;
+     gen_moves(pos, moves);
+     if (moves.empty()) {
+         ++terminal_hits;
+@@ -907,7 +972,7 @@
+         }
+         return -MATE_SCORE + ply;
+     }
+-    if (depth <= 0)    return quiescence(pos, ply, alpha, beta, params.qs_forcing_depth, params.qs_promo_depth, (params.qs_threat_ext || params.scan_threat_reentry) ? 1 : 0, params.qs_sacs ? (params.qs_sacs_depth0_only ? 1 : 8) : 0);
++    if (depth <= 0)    return quiescence(pos, ply, alpha, beta, params.qs_forcing_depth, params.qs_promo_depth, (params.qs_threat_ext || params.scan_threat_reentry) ? 1 : 0, params.qs_sacs ? (params.qs_sacs_depth0_only ? 1 : 8) : 0, &moves);
+ 
+     // Shared, lazily-computed static eval for this node. RFP / NMP / razoring
+     // all want it; compute at most once. A "tactical" node (a forced capture
+@@ -1014,7 +1079,7 @@
+         const int eval   = static_eval();
+         const int margin = params.razor_margin * depth;
+         if (eval + margin <= alpha) {
+-            const int q = quiescence(pos, ply, alpha, beta, params.qs_forcing_depth, params.qs_promo_depth, params.qs_threat_ext ? 1 : 0, params.qs_sacs ? (params.qs_sacs_depth0_only ? 1 : 8) : 0);
++            const int q = quiescence(pos, ply, alpha, beta, params.qs_forcing_depth, params.qs_promo_depth, params.qs_threat_ext ? 1 : 0, params.qs_sacs ? (params.qs_sacs_depth0_only ? 1 : 8) : 0, &moves);
+             if (q <= alpha) return q;
+         }
+     }
+@@ -1112,7 +1177,30 @@
+     }
+ 
+     const Move prev_move = move_played[static_cast<std::size_t>(ply)];
+-    order_moves(moves, *this, ply, tt_move, tt_move_valid, prev_move);
++    std::array<int,48> lazy_scores;
++    // Freeze original scores before recursive work can update history.
++    const bool may_singular = tt_hit && tt_move_valid && depth >= params.singular_min_depth && tt_entry.depth >= depth-3 && tt_entry.bound()!=Bound::Upper && !is_mate_score(score_from_tt(tt_entry.score,ply));
++    const bool may_probcut = params.probcut_min_depth>0 && depth>=params.probcut_min_depth && (beta-alpha)==1 && !was_null && !is_mate_score(beta);
++    const bool may_multicut = params.multicut_min_depth>0 && depth>=params.multicut_min_depth && (beta-alpha)==1 && !was_null && !is_mate_score(beta) && !tactical;
++    const bool lazy = moves.size()>1 && moves.size()<=lazy_scores.size() && !tactical && !may_singular && !may_probcut && !may_multicut;
++    auto lazy_step = [&](std::size_t i){
++        std::size_t best=i;
++        for(std::size_t j=i+1;j<moves.size();++j)if(lazy_scores[j]>lazy_scores[best])best=j;
++        if(best!=i){std::swap(moves[i],moves[best]);std::swap(lazy_scores[i],lazy_scores[best]);}
++#ifdef L_PROFILE
++        l_cmp_done+=moves.size()-i-1;
++#endif
++    };
++#ifdef L_PROFILE
++    ++l_order_calls;
++#endif
++    if(lazy){
++#ifdef L_PROFILE
++        ++l_eligible; l_cmp_full+=moves.size()*(moves.size()-1)/2;
++#endif
++        for(std::size_t i=0;i<moves.size();i++)lazy_scores[i]=order_score(*this,moves[i],ply,tt_move,tt_move_valid,prev_move);
++        lazy_step(0);
++    }else order_moves(moves,*this,ply,tt_move,tt_move_valid,prev_move);
+ 
+     // 4. Search.
+     const int alpha_orig = alpha;
+@@ -1338,7 +1426,9 @@
+     // Quiet moves actually searched (for the history malus on a beta cutoff).
+     std::array<Move, 64> quiets_searched;
+     int n_quiets_searched = 0;
+-    for (const auto& m : moves) {
++    for (std::size_t ordered_index=0;ordered_index<moves.size();++ordered_index) {
++        if(lazy && ordered_index>0)lazy_step(ordered_index);
++        const Move& m=moves[ordered_index];
+         // LMP : skip late quiet moves at shallow non-PV nodes. When the
+         // improving heuristic is on and we are NOT improving, prune one step
+         // earlier (the position is already trending the wrong way).
+--- /dev/null
++++ b/src/distance.hpp
+@@ -0,0 +1,23 @@
++#pragma once
++#include "board.hpp"
++#include "bitboard.hpp"
++#include <array>
++namespace jass::distance {
++constexpr int delta(int a,int b){return a>b?a-b:b-a;}
++struct Tables {
++ std::array<std::array<Bitboard,10>,51> balls{};
++ std::array<std::array<uint8_t,51>,51> dist{};
++ constexpr Tables(){
++  for(int s=1;s<=50;s++)for(int t=1;t<=50;t++){
++   int r=delta(row_of(s),row_of(t)),c=delta(col_of(s),col_of(t)),d=r>c?r:c;
++   dist[s][t]=d;
++   for(int k=d;k<10;k++)balls[s][k]|=square_bb(t);
++  }
++ }
++};
++inline constexpr Tables tab{};
++inline int ref(Square s,Bitboard b){int best=9;while(b){Square t=pop_lsb(b);int r=delta(row_of(s),row_of(t)),c=delta(col_of(s),col_of(t));int d=r>c?r:c;if(d<best)best=d;}return best;}
++inline int linear(Square s,Bitboard b){for(int d=0;d<9;d++)if(tab.balls[s][d]&b)return d;return 9;}
++inline int binary(Square s,Bitboard b){int lo=0,hi=9;while(lo<hi){int d=(lo+hi)/2;if(tab.balls[s][d]&b)hi=d;else lo=d+1;}return lo;}
++inline int hybrid(Square s,Bitboard b){if(!b)return 9; if(!(b&(b-1)))return tab.dist[s][pop_lsb(b)];if(tab.balls[s][1]&b)return (tab.balls[s][0]&b)?0:1; if(tab.balls[s][2]&b)return 2;int lo=3,hi=9;while(lo<hi){int d=(lo+hi)/2;if(tab.balls[s][d]&b)hi=d;else lo=d+1;}return lo;}
++}
