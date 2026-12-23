@@ -1,0 +1,31 @@
+# MTDP — session du 23 décembre 2026
+
+Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne constitue pas un déploiement. Jass, source témoin épinglée : [03c0c0b1532d08d2a262aeb240332c11f6e053d6](https://github.com/jfrancoiscollin/jass/tree/03c0c0b1532d08d2a262aeb240332c11f6e053d6). Poids CURRICULUM inchangés, SHA-256 décompressé `319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1` (non inclus).
+
+## Résultats principaux
+
+- Certificats de fenêtre et de seuil, simulation alternée et quotient décisionnel : exactitude sous hypothèses explicites ; ne pas assimiler un certificat coûteux à un gain moteur.
+- A+B : projection bitboard et représentation exacte int16 ; conservation des valeurs, table divisée par deux. C/E/F : rayons, tests de prise, origines de départ. P/Q/R/L : réutilisation et tri paresseux exact. Les gains isolés variables sont conservés sans addition arithmétique.
+- ALL : 21,02 % CPU économisé à h10/cap32 000 sur 634 265 nœuds identiques, 32 racines ; ALL+bulk n'est pas supérieur de manière robuste.
+- D_K : distances Chebyshev par masques géométriques. ALL+D_K : 15,31 % CPU économisé sur deux lots h8, 200 410 nœuds, mêmes décisions ; apport marginal 5,08 % par rapport à ALL.
+- K2 : mobilité des dames factorisée, exacte mais pas de gain moteur robuste ; non retenue dans le candidat. D_COL : masque collectif exact, benchmark à faire.
+- Apprentissage décisionnel : perte à marge sur l'ensemble des actions ε-optimales, garantie de regret à perte nulle, extension aux bornes certifiées ; training à venir.
+
+## Journal scientifique détaillé
+
+- [01-window-certificates.md](01-window-certificates.md)
+- [02-simulation-and-packed-weights.md](02-simulation-and-packed-weights.md)
+- [03-geometric-evaluation.md](03-geometric-evaluation.md)
+- [04-decision-quotients.md](04-decision-quotients.md)
+- [05-promotion-and-capture.md](05-promotion-and-capture.md)
+- [06-bitboard-capture-generation.md](06-bitboard-capture-generation.md)
+- [07-search-reuse.md](07-search-reuse.md)
+- [08-cumulative-distance-and-learning.md](08-cumulative-distance-and-learning.md)
+
+## Candidat moteur et protocole Elo
+
+Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté n'a pas encore été recompilé comme ensemble. Pas de modification du dépôt Jass.
+
+Sources et scripts d'expérience : `driver.cpp`, `match.py`, `report.py`. Protocole à 100 ms nominal par coup, sans livre, 200 ouvertures appariées, un thread et TT 16 Mio par moteur, cap 300 demi-coups, CPU 4/5. Les tests utilisent `-std=c++20 -O3 -march=native -pthread`, macros JASS_ENDGAME_FEATURES=1, JASS_KING_MOBILITY=1, JASS_SCAN_PARITY=1, JASS_TEMPO_STAGE=1, JASS_DRAWISH_SCALING=1, JASS_SCAN_EXACT_EVAL=1 ; candidat avec R1/R2 et driver avec PACKED_ARM ; compilation de scan_eval.cpp avec load_eval_network=load_eval_network_base. Les poids sont à fournir séparément (même fichier pour les deux bras). Le pilote vérifie identité des états et légalité de chaque coup par les deux binaires.
+
+Le tournoi a débuté le 23 décembre à 23h39 (Paris). Il est en cours ; aucun verdict Elo ni décision de production avant achèvement et analyse de l'IC par paire. Les dépassements ponctuels de la limite nominale doivent être quantifiés. Les résultats définitifs seront ajoutés à ce journal lorsque disponibles.
