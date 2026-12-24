@@ -1,0 +1,31 @@
+VALIDATED 400 games 63085 plies; FEN replay matches final board and turn
+opt 0.0 125 {'bad': 107, 'flash': 21, 'healthy': 54, 'lead': 3, 'late': 11, 'pivot_late': 1, 'crisis_mate': 1, 'recovered': 7, 'initial<=-150': 31, 'phase:mid13-24': 43, 'pivotphase:mid13-24': 30, 'pivot_has_king': 4, 'pivot_opponent_has_king': 5, 'pivot_capture': 5, 'reply_multi_capture': 3, 'reply_promotion': 0, 'gap1': 16, 'gap1_reply_multi': 1, 'pivotphase:early>24': 19, 'phase:early>24': 46, 'phase:end<=12': 18, 'pivotphase:end<=12': 5}
+median first deficit ply 74
+opt 0.5 117 {'bad': 12, 'flash': 0, 'healthy': 6, 'lead': 0, 'late': 24, 'pivot_late': 0, 'crisis_mate': 0, 'recovered': 11, 'initial<=-150': 0, 'phase:mid13-24': 7, 'pivotphase:early>24': 2, 'pivot_has_king': 0, 'pivot_opponent_has_king': 0, 'pivot_capture': 2, 'reply_multi_capture': 0, 'reply_promotion': 0, 'gap1': 0, 'gap1_reply_multi': 0, 'phase:end<=12': 5, 'pivotphase:mid13-24': 3, 'pivotphase:end<=12': 1}
+median first deficit ply 94.5
+opt 1.0 158 {'bad': 3, 'flash': 0, 'healthy': 2, 'lead': 0, 'late': 11, 'pivot_late': 0, 'crisis_mate': 0, 'recovered': 3, 'initial<=-150': 0, 'phase:mid13-24': 1, 'phase:end<=12': 2, 'pivotphase:mid13-24': 2, 'pivot_has_king': 0, 'pivot_opponent_has_king': 0, 'pivot_capture': 0, 'reply_multi_capture': 0, 'reply_promotion': 0, 'gap1': 0, 'gap1_reply_multi': 0}
+median first deficit ply 93
+base 0.0 158 {'bad': 139, 'flash': 25, 'healthy': 88, 'lead': 3, 'late': 12, 'pivot_late': 0, 'crisis_mate': 3, 'recovered': 4, 'initial<=-150': 27, 'phase:end<=12': 34, 'pivotphase:early>24': 34, 'pivot_has_king': 9, 'pivot_opponent_has_king': 11, 'pivot_capture': 6, 'reply_multi_capture': 0, 'reply_promotion': 0, 'gap1': 23, 'gap1_reply_multi': 0, 'phase:mid13-24': 62, 'pivotphase:mid13-24': 41, 'phase:early>24': 43, 'pivotphase:end<=12': 13}
+median first deficit ply 76
+base 0.5 117 {'bad': 17, 'flash': 4, 'healthy': 11, 'lead': 0, 'late': 29, 'pivot_late': 0, 'crisis_mate': 0, 'recovered': 17, 'initial<=-150': 2, 'phase:early>24': 2, 'phase:mid13-24': 10, 'pivotphase:mid13-24': 7, 'pivot_has_king': 1, 'pivot_opponent_has_king': 1, 'pivot_capture': 1, 'reply_multi_capture': 0, 'reply_promotion': 0, 'gap1': 3, 'gap1_reply_multi': 0, 'phase:end<=12': 5, 'pivotphase:end<=12': 3, 'pivotphase:early>24': 1}
+median first deficit ply 82
+base 1.0 125 {'bad': 1, 'flash': 0, 'healthy': 0, 'lead': 0, 'late': 10, 'pivot_late': 0, 'crisis_mate': 0, 'recovered': 1, 'initial<=-150': 1, 'phase:early>24': 1}
+median first deficit ply 0
+opening paired composite {(0.5, 1.0): 47, (0.5, 0.5): 19, (0.0, 0.5): 32, (0.0, 1.0): 71, (0.0, 0.0): 11, (1.0, 1.0): 20}
+shortlist n 16
+191 False 43 early>24 20 -330 move 21 27 0 0 0 reply 31 22 1 0 67108864 depth 15 time 100.28
+47 False 29 early>24 6 -341 move 13 18 0 0 0 reply 28 22 0 0 0 depth 11 time 44.2
+173 True 22 early>24 3 -297 move 33 28 0 0 0 reply 25 30 0 0 0 depth 12 time 101.39
+7 True 36 early>24 94 -186 move 31 22 1 0 67108864 reply 24 30 0 0 0 depth 13 time 100.19
+154 True 24 early>24 6 -216 move 50 44 0 0 0 reply 22 28 0 0 0 depth 12 time 100.26
+48 True 72 early>24 -31 -211 move 42 38 0 0 0 reply 17 21 0 0 0 depth 17 time 102.12
+66 True 34 early>24 -17 -172 move 36 31 0 0 0 reply 13 19 0 0 0 depth 12 time 75.02
+114 True 38 early>24 -22 -174 move 43 38 0 0 0 reply 16 21 0 0 0 depth 14 time 100.66
+52 True 62 mid13-24 127 -307 move 48 43 0 0 0 reply 24 29 0 0 0 depth 14 time 60.41
+195 False 81 mid13-24 18 -363 move 13 18 0 0 0 reply 28 22 0 0 0 depth 15 time 71.46
+71 False 65 mid13-24 -23 -343 move 24 22 2 0 402653184 reply 27 7 2 0 2099200 depth 15 time 101.0
+32 False 77 mid13-24 7 -232 move 13 18 0 0 0 reply 28 23 0 0 0 depth 16 time 48.65
+131 False 79 mid13-24 -18 -176 move 11 16 0 0 0 reply 24 19 0 0 0 depth 12 time 47.43
+68 True 140 end<=12 -20 -29990 move 3 26 0 0 0 reply 30 8 0 0 0 depth 15 time 68.92
+72 True 126 end<=12 -10 -185 move 5 23 0 0 0 reply 50 45 0 0 0 depth 14 time 100.51
+173 False 91 end<=12 -34 -155 move 11 17 0 0 0 reply 32 27 0 0 0 depth 16 time 69.71
