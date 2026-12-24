@@ -44,6 +44,7 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [20a-grouped-minimax-artifacts.md](20a-grouped-minimax-artifacts.md)
 - [21-failhard-window-certificates.md](21-failhard-window-certificates.md) — certificat alpha-bêta fail-hard, −14,1 % h4 / −11,3 % h5 sur confirmation 400 racines, nœuds identiques.
 - [21a-failhard-artifacts.md](21a-failhard-artifacts.md)
+- [22-failsoft-exact-bridge.md](22-failsoft-exact-bridge.md) — cache final exact mais coût non robuste, prioriser contrat borné fail-soft.
 
 ## Candidat moteur et protocole Elo
 
