@@ -1,0 +1,57 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -37,6 +37,14 @@
+ #include <memory>
+ #include <cassert>
+ namespace jass {
++namespace {
++struct ShadowCounters{uint64_t stand=0,end=0,hit=0,high=0,low=0,exact=0,actual_high=0,actual_low=0,return_exact_in_window=0,bad=0,forcing=0;};
++thread_local ShadowCounters shadow_counts;
++std::array<int32_t,scan_eval::NUM_EXTRAS> shadow_mg{},shadow_eg{};
++bool shadow_ready=false;
++}
++extern "C" void mtdp_shadow_init(const scan_eval::ScanWeights* w){if(w&&w->scale==1000&&w->fm_rank==0&&!scan_eval::KING_AWARE_PATTERNS){shadow_mg=w->ext_mg;shadow_eg=w->ext_eg;shadow_ready=true;}}
++extern "C" void mtdp_shadow_print(){const auto&s=shadow_counts;std::cout<<"SHADOW stand="<<s.stand<<" end="<<s.end<<" hit="<<s.hit<<" actual_high="<<s.actual_high<<" cert_high="<<s.high<<" actual_low="<<s.actual_low<<" cert_low="<<s.low<<" exact="<<s.exact<<" forcing="<<s.forcing<<" return_exact_in_window="<<s.return_exact_in_window<<" violations="<<s.bad<<std::endl;}
+ #ifdef L_PROFILE
+ thread_local uint64_t l_eligible=0,l_cmp_full=0,l_cmp_done=0,l_order_calls=0;
+ #endif
+@@ -374,6 +382,31 @@
+     // index is side-to-move-independent).
+     const scan_eval::ScanEvalNetwork*     scan_nnue{nullptr};
+     std::array<scan_eval::ScanAccumulator, MAX_PLY + 2> scan_accs{};
++    struct ShadowAnchor {uint64_t b=0,w=0;int64_t mg=0,eg=0;int t=0,score=0;bool valid=false;};
++    std::array<ShadowAnchor,64> shadow_anchors{};
++    void mtdp_shadow(const Position&p,int score,int alpha,int beta,bool forcing){
++        if(!shadow_ready||!scan_nnue||t3_f6_nnue)return;
++        auto&s=shadow_counts;++s.stand;
++        if(!(p.white_kings()|p.black_kings())||popcount(p.occupied())>12)return;
++        ++s.end;s.forcing+=forcing;s.actual_high+=score>=beta;s.actual_low+=!forcing&&score<=alpha;s.return_exact_in_window+=!forcing&&score>alpha&&score<beta;
++        uint64_t kb=scan_eval::pat_black(p)|(uint64_t(popcount(p.black_kings()))<<50);
++        uint64_t kw=scan_eval::pat_white(p)|(uint64_t(popcount(p.white_kings()))<<50)|(uint64_t(p.side_to_move()==Color::White)<<55);
++        auto&anchor=shadow_anchors[((kb*0x9e3779b97f4a7c15ULL)^(kw*0xc2b2ae3d27d4eb4fULL))>>58];
++        std::array<float,scan_eval::NUM_EXTRAS> ex{};scan_eval::compute_extras(p,ex);int64_t mg=0,eg=0;
++        for(size_t j=0;j<ex.size();++j){int64_t z=int64_t(ex[j]);assert(float(z)==ex[j]);mg+=int64_t(shadow_mg[j])*z;eg+=int64_t(shadow_eg[j])*z;}
++        int t=9*popcount(p.black_men());for(Bitboard b=p.white_men();b;)t+=row_of(pop_lsb(b));for(Bitboard b=p.black_men();b;)t-=row_of(pop_lsb(b));t=std::clamp(t,0,300);
++        if(anchor.valid&&anchor.b==kb&&anchor.w==kw){++s.hit;assert(anchor.t==t);
++            int64_t n=(p.side_to_move()==Color::White?-1:1)*(int64_t(t)*(mg-anchor.mg)+int64_t(300-t)*(eg-anchor.eg));
++            int lo=0,hi=0;bool exact=(t==0||mg==anchor.mg)&&(t==300||eg==anchor.eg);if(exact)++s.exact;
++            else if(n>0)hi=int((n+3000)/3000);else if(n<0)lo=-int((-n+3000)/3000);else{lo=-1;hi=1;}
++            lo+=anchor.score;hi+=anchor.score;if(score<lo||score>hi)++s.bad;
++            // Exact hits could keep full scalar; for non-exact intervals count
++            // cutoff-only opportunities, never change the actual numeric return.
++            if(!exact){s.high+=lo>=beta;s.low+=!forcing&&hi<=alpha;}
++        }
++        anchor={kb,kw,mg,eg,t,score,true};
++    }
++
+ 
+     // Set to true while a Null-Move Pruning probe is in progress, so
+     // the recursive negamax doesn't try another null move on top
+@@ -772,6 +805,7 @@
+         const bool sacs_on = sac_left > 0
+                           && (pos.white_kings() | pos.black_kings()) == 0
+                           && !opponent_can_capture(pos);
++        mtdp_shadow(pos,stand,alpha,beta,forcing_left>0||promo_left>0||sacs_on);
+         // Forcing + promotion quiescence : a CALM leaf may still hide a quiet
+         // SACRIFICE (forced reply) or a near PROMOTION. Stand-pat-search those
+         // (bounded by forcing_left / promo_left / sac_left). All budgets 0 → return
