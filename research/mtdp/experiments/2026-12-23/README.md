@@ -30,10 +30,20 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [13-contrast-coupling.md](13-contrast-coupling.md) — propagation minimax des contrastes, couplage clairsemé ; test synthétique.
 - [elo-confirmation-interruption.md](elo-confirmation-interruption.md) — confirmation intermédiaire 366/400, +43,90 Elo IC95 [+20,91 ; +67,28] ; blocage CPU, pas de conclusion finale.
 - [14-release-preflight.md](14-release-preflight.md) — candidat RC1 séparé, portabilité, préchauffage des finales et validations de mise en production.
+- [15-singleton-mobility-rc1.md](15-singleton-mobility-rc1.md) — identité singleton exacte, fréquence réelle, gain non confirmé.
+- [15a-singleton-artifacts.md](15a-singleton-artifacts.md)
+- [16-direct-diagonal-rc1.md](16-direct-diagonal-rc1.md) — spécialisation directionnelle exacte ; −7,15 % sur deux lots, confirmée h10 et conservée en expérimentation.
+- [16a-direct-artifacts.md](16a-direct-artifacts.md)
+- [17-parallel-prefix-king-rays.md](17-parallel-prefix-king-rays.md) — théorème de fronts disjoints et propagation 1/2/4/8 ; cumul non retenu.
+- [17a-prefix-artifacts.md](17a-prefix-artifacts.md)
+- [18-pattern-delta-rc1.md](18-pattern-delta-rc1.md) — 117 717 coups, 322 473 feuilles, cache exact mais coût profond défavorable.
+- [18a-pattern-delta-artifacts.md](18a-pattern-delta-artifacts.md)
+- [19-sibling-static-contrast.md](19-sibling-static-contrast.md) — contraste statique exact borné sans motifs partagés sur 36 322 paires ; suite minimax.
+- [19-sibling-contrast-test.cpp](19-sibling-contrast-test.cpp)
 
 ## Candidat moteur et protocole Elo
 
-Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; le déploiement en aval reste à vérifier. Voir chapitre 14 pour les contrôles complémentaires.
+Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
 
 Sources et scripts d'expérience : `driver.cpp`, `match.py`, `report.py`. Protocole à 100 ms nominal par coup, sans livre, 200 ouvertures appariées, un thread et TT 16 Mio par moteur, cap 300 demi-coups, CPU 4/5. Les tests utilisent `-std=c++20 -O3 -march=native -pthread`, macros JASS_ENDGAME_FEATURES=1, JASS_KING_MOBILITY=1, JASS_SCAN_PARITY=1, JASS_TEMPO_STAGE=1, JASS_DRAWISH_SCALING=1, JASS_SCAN_EXACT_EVAL=1 ; candidat avec R1/R2 et driver avec PACKED_ARM ; compilation de scan_eval.cpp avec load_eval_network=load_eval_network_base. Les poids sont à fournir séparément (même fichier pour les deux bras). Le pilote vérifie identité des états et légalité de chaque coup par les deux binaires.
 
