@@ -51,6 +51,9 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 
 - [25-certified-window-narrowing.md](25-certified-window-narrowing.md) — resserrement certifié ; 64 positions inédites, 117 cas complets, 819 requêtes, −7,09 % de nœuds, zéro divergence ; protocole répétitif, pas encore Jass réel.
 
+- [26-realistic-aspiration.md](26-realistic-aspiration.md) — fenêtres non-oracle, 58 positions complètes, −0,10 % de nœuds, preuve conservée sans intégration.
+- [27-reversible-history-quotient.md](27-reversible-history-quotient.md) — quotient historique exact et incrémental, h6 indépendant : −15,39 % de nœuds et −26,53 % lectures, zéro écart ; [source](27-incremental-history.cpp). Comparaison au TT strict du prototype, non à Jass actuel.
+
 ## Candidat moteur et protocole Elo
 
 Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
