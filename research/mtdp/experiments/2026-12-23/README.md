@@ -40,6 +40,10 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [18a-pattern-delta-artifacts.md](18a-pattern-delta-artifacts.md)
 - [19-sibling-static-contrast.md](19-sibling-static-contrast.md) — contraste statique exact borné sans motifs partagés sur 36 322 paires ; suite minimax.
 - [19-sibling-contrast-test.cpp](19-sibling-contrast-test.cpp)
+- [20-grouped-minimax-contrast.md](20-grouped-minimax-contrast.md) — réduction exacte par groupes, −16,9 % CPU h3 et −14,3 % h4 en finale sur holdout, pas de gain milieu.
+- [20a-grouped-minimax-artifacts.md](20a-grouped-minimax-artifacts.md)
+- [21-failhard-window-certificates.md](21-failhard-window-certificates.md) — certificat alpha-bêta fail-hard, −14,1 % h4 / −11,3 % h5 sur confirmation 400 racines, nœuds identiques.
+- [21a-failhard-artifacts.md](21a-failhard-artifacts.md)
 
 ## Candidat moteur et protocole Elo
 
