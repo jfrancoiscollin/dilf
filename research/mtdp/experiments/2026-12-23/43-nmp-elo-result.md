@@ -35,3 +35,7 @@ OVERSHOOT base over100 count 6034 excess_ms 106251.217 over120 45 over150 34
 OVERSHOOT opt over100 count 6091 excess_ms 106631.373 over120 40 over150 33
 
 ```
+
+## Promotion confirmée (17:57 Paris)
+
+[PR #1097](https://github.com/jfrancoiscollin/jass/pull/1097) fusionnée dans `develop` : `376bad580bf710944ecd14780c680dfa2629c9cc`. Vérification du blob de recherche identique au candidat. Les CI PR ET push post-fusion sont vertes pour natif, Python et WASM ; GitHub Pages skipped, pas d'affirmation de déploiement web. Ancien commit RC1 préservé. Aucun poids modifié.
