@@ -49,6 +49,8 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [23-failsoft-shadow.md](23-failsoft-shadow.md) — télémétrie passive Jass : 60 619 bornes non exactes certifiées, 11 802 valeurs exactes, 1 958 336 nœuds sans divergence. [Patch](23-shadow-search.patch), [probe](23-shadow-probe.cpp).
 - [24-tagged-tt.md](24-tagged-tt.md) — table de transposition à intervalles, 148 cas profondeur/racine complets et 1 036 requêtes, zéro divergence ; [source](24-tagged-tt.cpp). Prototype minimax, pas moteur sélectif.
 
+- [25-certified-window-narrowing.md](25-certified-window-narrowing.md) — resserrement certifié ; 64 positions inédites, 117 cas complets, 819 requêtes, −7,09 % de nœuds, zéro divergence ; protocole répétitif, pas encore Jass réel.
+
 ## Candidat moteur et protocole Elo
 
 Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
