@@ -8,8 +8,8 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - A+B : projection bitboard et représentation exacte int16 ; conservation des valeurs, table divisée par deux. C/E/F : rayons, tests de prise, origines de départ. P/Q/R/L : réutilisation et tri paresseux exact. Les gains isolés variables sont conservés sans addition arithmétique.
 - ALL : 21,02 % CPU économisé à h10/cap32 000 sur 634 265 nœuds identiques, 32 racines ; ALL+bulk n'est pas supérieur de manière robuste.
 - D_K : distances Chebyshev par masques géométriques. ALL+D_K : 15,31 % CPU économisé sur deux lots h8, 200 410 nœuds, mêmes décisions ; apport marginal 5,08 % par rapport à ALL.
-- K2 : mobilité des dames factorisée, exacte mais pas de gain moteur robuste ; non retenue dans le candidat. D_COL : masque collectif exact, benchmark à faire.
-- Apprentissage décisionnel : perte à marge sur l'ensemble des actions ε-optimales, garantie de regret à perte nulle, extension aux bornes certifiées ; training à venir.
+- K2 : mobilité des dames factorisée, exacte mais pas de gain moteur robuste ; non retenue dans le candidat. D_COL : masque collectif exact, mais +5,67 % de coût CPU en recherche (rejeté en l'état). GATE sélectif préparé, non testé.
+- Apprentissage décisionnel : perte à marge sur l'ensemble des actions ε-optimales, garantie de regret à perte nulle, extension aux bornes certifiées et perte graduée bornant le regret même non nul, 70 377 actions synthétiques vérifiées ; training à venir.
 
 ## Journal scientifique détaillé
 
@@ -21,6 +21,9 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [06-bitboard-capture-generation.md](06-bitboard-capture-generation.md)
 - [07-search-reuse.md](07-search-reuse.md)
 - [08-cumulative-distance-and-learning.md](08-cumulative-distance-and-learning.md)
+- [09-collective-masks-and-graded-learning.md](09-collective-masks-and-graded-learning.md) — 24 décembre : D_COL, GATE, regret robuste et perte graduée, reçus et sources.
+- [09a-dcol-gate-artifacts.md](09a-dcol-gate-artifacts.md)
+- [09b-elo-confirmation-protocol.md](09b-elo-confirmation-protocol.md) — protocole et sources figés, 200 nouvelles ouvertures appariées, 200 ms nominaux ; tournoi en cours.
 
 ## Candidat moteur et protocole Elo
 
