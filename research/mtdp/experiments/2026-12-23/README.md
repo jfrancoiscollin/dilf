@@ -82,6 +82,8 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 
 - [41-scan-promotion-plan.md](41-scan-promotion-plan.md) — gate NMP et protocole Scan 3.1 après promotion autorisée par JF ; aucun résultat de force Scan à ce stade.
 
+- [42-one-query-minimax.md](42-one-query-minimax.md) — choix d'un coup à raffiner sans oracle, formule de risque pire cas après une révélation ; 15 000 états, 1,27M points exhaustifs, zéro divergence ; [source](42-one-query-minimax.js).
+
 ## Candidat moteur et protocole Elo
 
 Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
