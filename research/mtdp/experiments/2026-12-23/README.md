@@ -84,7 +84,9 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 
 - [42-one-query-minimax.md](42-one-query-minimax.md) — choix d'un coup à raffiner sans oracle, formule de risque pire cas après une révélation ; 15 000 états, 1,27M points exhaustifs, zéro divergence ; [source](42-one-query-minimax.js).
 
-- [43-nmp-elo-result.md](43-nmp-elo-result.md) — tournoi NMP terminé : +85,97 Elo, IC95 apparié [+64,13 ; +108,49], 400 parties ; PR RC2 #1097 en CI.
+- [43-nmp-elo-result.md](43-nmp-elo-result.md) — tournoi NMP terminé : +85,97 Elo, IC95 apparié [+64,13 ; +108,49], 400 parties ; PR RC2 #1097 fusionnée, CI post-fusion verte.
+
+- [44-rc2-scan-protocol.md](44-rc2-scan-protocol.md) — duel RC2 contre Scan 3.1 lancé à 18h00, 400 parties appariées, 200 ms nominaux.
 
 ## Candidat moteur et protocole Elo
 
