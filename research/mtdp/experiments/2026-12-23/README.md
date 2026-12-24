@@ -74,6 +74,8 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 
 - [37-nmp-forced-capture-guard.md](37-nmp-forced-capture-guard.md) — candidat sans NMP sur prise obligatoire ; 12+12 holdout, accords Scan cas 5→8, réponses 8→11, témoins 7→8 à 800k ; efficacité Elo à mesurer.
 
+- [38-nmp-guard-broad-compute.md](38-nmp-guard-broad-compute.md) — 96 racines inédites, +5,39 % CPU/nœud, profondeur moyenne stable/légèrement supérieure à nœuds fixes ; tournoi Elo séparé proposé.
+
 ## Candidat moteur et protocole Elo
 
 Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
