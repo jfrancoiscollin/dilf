@@ -23,6 +23,7 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [08-cumulative-distance-and-learning.md](08-cumulative-distance-and-learning.md)
 - [09-collective-masks-and-graded-learning.md](09-collective-masks-and-graded-learning.md) — 24 décembre : D_COL, GATE, regret robuste et perte graduée, reçus et sources.
 - [09a-dcol-gate-artifacts.md](09a-dcol-gate-artifacts.md)
+- [10-loss-diagnostics.md](10-loss-diagnostics.md) — crible de 125 défaites, contrôles et première analyse indépendante Scan 3.1.
 - [09b-elo-confirmation-protocol.md](09b-elo-confirmation-protocol.md) — protocole et sources figés, 200 nouvelles ouvertures appariées, 200 ms nominaux ; tournoi en cours.
 
 ## Candidat moteur et protocole Elo
