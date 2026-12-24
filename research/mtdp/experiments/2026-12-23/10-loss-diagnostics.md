@@ -37,3 +37,11 @@ Le grand nombre de coups tranquilles explique une partie de l'effet brut. Le can
 - [Résultats](loss-diagnostics/summary.txt), [dénominateurs](loss-diagnostics/opportunities.txt)
 - [16 pivots](loss-diagnostics/shortlist.json), [16 contrôles associés](loss-diagnostics/matched_controls.json)
 - Journaux complets 100 ms conservés dans le laboratoire d'expérience ; SHA-256 core4 `1c65fc4b5a458fe5273b1a03be21a6f1520f897e442d9dc5b96783aa5cc61ba8`, core5 `d6270ced3fa90c428cae4f663c6b32a16b00f6819b9f7d637808f7acffcdea81`. Les scripts attendent ces journaux et les ouvertures originelles, non inclus ici. Les positions présélectionnées et reçus sont inclus.
+
+## Scan 3.1 prêt — test de fonctionnement
+
+Miroir public de Scan 3.1 (Fabien Letouzey, GPLv3), [commit 7aae17e7b7bfc47744601afb1ee7655e18983ce5](https://github.com/rhalbersma/scan/tree/7aae17e7b7bfc47744601afb1ee7655e18983ce5). Binaire Linux SHA-256 `a634cbb44c9528eab277cdf6cdf8d29d506318ce5fba3f9bc69c2025b5941864`, data/eval `0e7161c38af605f5e367f3f8fe17525d1c40db722714c68921971b386e58abba`, scan.ini `dc201a7debaf98bb869fb3d6b641adb219df71b0ea22004b2d9b6f51cdb69538`. Hub identifie Scan version=3.1, normal, book=false, threads=1, bb-size=0, tt-size=20. Aucun poids ni binaire ajouté au dépôt. Il s'agit du miroir public vérifié, non d'une preuve d'identité du runtime historique R2.
+
+Smoke (budget 1000 nœuds, non un test de force) sur le cas 52 blanc : Jass 48–43 évalué +127. Scan à la racine préfère 37–31, score +0,88 en unités pion, profondeur annoncée 4 / 980 nœuds. Après le coup 48–43, Scan indique +3,79 pour les noirs à profondeur 5 / 853 nœuds, choisit 24–30. PV observée : 24–30 35x24x30 13–19 24x13x19 9x49x13x22x32x43 40–35 49–32. Rafle noire vers la promotion case 49. Dans la partie réelle le noir a joué 24–29, donc la ligne Scan est une variante contrefactuelle, non la suite réelle. L'écart des scores n'est pas mesuré à horizon identique et n'est pas encore un regret certifié ; confirmation à budgets plus élevés requise. 
+
+[Pilote Hub](loss-diagnostics/scan_reference.py) et [reçu brut du smoke](loss-diagnostics/scan_smoke.jsonl). Les coups sont rejoués depuis l'ouverture avec historique disponible, capture encodée par l'ensemble exact des pièces prises ; la finale sans tablebase doit rester incertaine.
