@@ -46,3 +46,6 @@ for name in ['elo_400','elo_confirm_400']:
 
 ```
 Source alongside.
+
+## Common decision minimax regret
+For each pair let g=min_a max(V1−Q1(a),V2−Q2(a)). Exact distribution in cp from full action vectors: 0:112, 1:5, 2:4, 3:3, 5:1, 6:2, 8:1. Clock-safe 117 cases: 0:107, 1:3, 2:3, 3:1, 5:1, 6:1, 8:1. Thus board+trait can share an ε-optimal move for all tested pairs at ε=8 cp; 16 exact incompatibilities are genuine but worst common regret modest in these h4 evaluations. Maximum 8 cp in elo_confirm_400 opening 175 opt_white=false, moves 240/244, W:WK2:BK6,K49,K50, clocks 12/16, prior counts 0/1. This is a sample-level guarantee only, not a population-wide bound or WDL.
