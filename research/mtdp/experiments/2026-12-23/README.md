@@ -58,7 +58,7 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 
 - [29-horizon-history-projection.md](29-horizon-history-projection.md) — borne géométrique d'accessibilité historique, h6 confirmation 34 cas nouveaux, −26,66 % nœuds, −35,07 % lectures vs quotient incrémental strict ; [source](29-horizon-history.cpp). Pas encore moteur sélectif.
 
-## Candidat moteur et protocole Elo
+- [30-path-repeat-projection.md](30-path-repeat-projection.md) — analogue D2 de répétition de chemin, 80 cas h6, −19,78 % nœuds, −32,30 % lectures vs historique-set strict, zéro divergence ; [source](30-path-repeat-projection.cpp). et protocole Elo
 
 Le patch `all-dk.patch` est une archive de préparation du candidat, contre les quatre blobs exacts du commit Jass épinglé (voir journal et hashes). Appliqué avec `git apply --check` à une copie des fichiers témoins : succès. La mise en forme du nouveau header pour inclusion dans `src/` est adaptée à la distribution ; ce patch empaqueté a depuis été recompilé en x86-64-v3 : parité complète du lot fixe. La [branche RC1 Jass](https://github.com/jfrancoiscollin/jass/tree/release/mtdp-2026-12-24-rc1) conserve le contrat public de chargement des poids et passe la CI native/Python/WASM ; RC1 est fusionnée dans develop à 14h07 Paris avec l'accord de JF et CI PR verte ; la CI après fusion est verte (natif/Python/WASM), Pages skipped ; aucun déploiement web affirmé. Voir chapitre 14 pour les contrôles complémentaires.
 
