@@ -24,7 +24,11 @@ Branche d'archive expérimentale issue de `research/mtdp-foundation` (DILF). Ne 
 - [09-collective-masks-and-graded-learning.md](09-collective-masks-and-graded-learning.md) — 24 décembre : D_COL, GATE, regret robuste et perte graduée, reçus et sources.
 - [09a-dcol-gate-artifacts.md](09a-dcol-gate-artifacts.md)
 - [10-loss-diagnostics.md](10-loss-diagnostics.md) — crible de 125 défaites, contrôles et première analyse indépendante Scan 3.1.
-- [09b-elo-confirmation-protocol.md](09b-elo-confirmation-protocol.md) — protocole et sources figés, 200 nouvelles ouvertures appariées, 200 ms nominaux ; tournoi en cours.
+- [09b-elo-confirmation-protocol.md](09b-elo-confirmation-protocol.md) — protocole et sources figés, 200 nouvelles ouvertures appariées, 200 ms nominaux.
+- [11-correlated-regret.md](11-correlated-regret.md) — bornes exactes de regret via contraintes de différence.
+- [12-learning-pilot.md](12-learning-pilot.md) — protocole d'apprentissage et contrôles historiques.
+- [13-contrast-coupling.md](13-contrast-coupling.md) — propagation minimax des contrastes, couplage clairsemé ; test synthétique.
+- [elo-confirmation-interruption.md](elo-confirmation-interruption.md) — confirmation intermédiaire 366/400, +43,90 Elo IC95 [+20,91 ; +67,28] ; blocage CPU, pas de conclusion finale.
 
 ## Candidat moteur et protocole Elo
 
