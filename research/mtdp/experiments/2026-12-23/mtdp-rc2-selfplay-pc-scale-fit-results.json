@@ -1,0 +1,267 @@
+{
+  "protocol": {
+    "steps": 300,
+    "batch": 32,
+    "lr": 0.003,
+    "anchor": 0.002,
+    "epsilon_cp": 10,
+    "temperature": 0.25,
+    "seeds": [
+      20270122,
+      20270123,
+      20270124
+    ],
+    "active": 22046,
+    "gate_max_error": 0
+  },
+  "models": {
+    "A": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.3891820506189853,
+        "greedy_regret_cp": 65.05642530984996,
+        "optimal": 0.2622309197651663,
+        "clipped_regret_cp": 6.484344422700587
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.36776729262265717,
+        "greedy_regret_cp": 70.17816091954023,
+        "optimal": 0.23563218390804597,
+        "clipped_regret_cp": 6.959770114942529
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.2711773396283565,
+        "greedy_regret_cp": 74.12376237623762,
+        "optimal": 0.2524752475247525,
+        "clipped_regret_cp": 6.306930693069307
+      }
+    },
+    "B-20270122": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.24221712838075216,
+        "greedy_regret_cp": 68.57925636007828,
+        "optimal": 0.22504892367906065,
+        "clipped_regret_cp": 6.758317025440313
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.36527403511906786,
+        "greedy_regret_cp": 64.8103448275862,
+        "optimal": 0.26436781609195403,
+        "clipped_regret_cp": 6.2988505747126435
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.27071291149239923,
+        "greedy_regret_cp": 75.83168316831683,
+        "optimal": 0.18811881188118812,
+        "clipped_regret_cp": 6.544554455445544
+      },
+      "sha256": "aa57f6de25f1be79a33b0b00251d45846285f5d456992d9ff25f9a8e032707a6",
+      "changed": 12025
+    },
+    "B-20270123": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.24169673169340425,
+        "greedy_regret_cp": 72.8894324853229,
+        "optimal": 0.22113502935420742,
+        "clipped_regret_cp": 6.845401174168297
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.36680103727374447,
+        "greedy_regret_cp": 78.01724137931035,
+        "optimal": 0.22988505747126436,
+        "clipped_regret_cp": 6.494252873563219
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.27665162895413764,
+        "greedy_regret_cp": 80.81683168316832,
+        "optimal": 0.18316831683168316,
+        "clipped_regret_cp": 6.757425742574258
+      },
+      "sha256": "20b6edda5f4216b32e15643f21d20dcb853cb48566ec3486c33834c1ec0d5896",
+      "changed": 12049
+    },
+    "B-20270124": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.24472962472348528,
+        "greedy_regret_cp": 70.62263535551207,
+        "optimal": 0.22407045009784735,
+        "clipped_regret_cp": 6.823874755381604
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.3762072878816316,
+        "greedy_regret_cp": 84.44827586206897,
+        "optimal": 0.2413793103448276,
+        "clipped_regret_cp": 6.35632183908046
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.2801956025185649,
+        "greedy_regret_cp": 83.86138613861387,
+        "optimal": 0.16831683168316833,
+        "clipped_regret_cp": 6.876237623762377
+      },
+      "sha256": "e12c87131f56a61904b78a74b1d689266abd68d7240ce85fd30c9d14a2a2f025",
+      "changed": 11963
+    },
+    "C-20270122": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.6742796227463143,
+        "greedy_regret_cp": 5.090019569471624,
+        "optimal": 0.8003913894324853,
+        "clipped_regret_cp": 0.9647749510763209
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.6486637996132673,
+        "greedy_regret_cp": 53.298850574712645,
+        "optimal": 0.25287356321839083,
+        "clipped_regret_cp": 6.333333333333333
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.599200727360111,
+        "greedy_regret_cp": 58.742574257425744,
+        "optimal": 0.2376237623762376,
+        "clipped_regret_cp": 6.396039603960396
+      },
+      "sha256": "f6e5fa1278fbf3595019688ca4b2f34885644196bd259edbb09a3ae1ad726420",
+      "changed": 41354
+    },
+    "C-20270123": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.6663727411436452,
+        "greedy_regret_cp": 5.461839530332681,
+        "optimal": 0.7915851272015656,
+        "clipped_regret_cp": 0.9540117416829745
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.6383599986604338,
+        "greedy_regret_cp": 54.48850574712644,
+        "optimal": 0.26436781609195403,
+        "clipped_regret_cp": 6.235632183908046
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.5885685828156207,
+        "greedy_regret_cp": 61.34158415841584,
+        "optimal": 0.21287128712871287,
+        "clipped_regret_cp": 6.524752475247524
+      },
+      "sha256": "51ea316b61cb6e8c721fc1dd95c49a80b5e12e5cd91a5acadc2c404f4392efbb",
+      "changed": 41165
+    },
+    "C-20270124": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.6782736891844432,
+        "greedy_regret_cp": 6.731898238747553,
+        "optimal": 0.8082191780821918,
+        "clipped_regret_cp": 0.8434442270058709
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.6492282592828098,
+        "greedy_regret_cp": 55.61494252873563,
+        "optimal": 0.25862068965517243,
+        "clipped_regret_cp": 6.281609195402299
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.6063393432976253,
+        "greedy_regret_cp": 65.18316831683168,
+        "optimal": 0.22277227722772278,
+        "clipped_regret_cp": 6.415841584158416
+      },
+      "sha256": "3ce0e28036b611a0c563214da91fdb4155dd3312582a175174f498f102bef2cf",
+      "changed": 41595
+    },
+    "D-20270122": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.2885114881733764,
+        "greedy_regret_cp": 9.362035225048924,
+        "optimal": 0.7367906066536204,
+        "clipped_regret_cp": 1.4471624266144814
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.357861346085511,
+        "greedy_regret_cp": 59.810344827586206,
+        "optimal": 0.19540229885057472,
+        "clipped_regret_cp": 6.850574712643678
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.2742005290285358,
+        "greedy_regret_cp": 63.59405940594059,
+        "optimal": 0.2524752475247525,
+        "clipped_regret_cp": 6.128712871287129
+      },
+      "sha256": "2b2b16920ca3d03c9d89a517e5babb34a44cffc49cf6cffa1aab515d84ebbef2",
+      "changed": 41992
+    },
+    "D-20270123": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.28847244307917247,
+        "greedy_regret_cp": 8.3675799086758,
+        "optimal": 0.7491846053489889,
+        "clipped_regret_cp": 1.3111545988258317
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.3623668012968952,
+        "greedy_regret_cp": 58.31609195402299,
+        "optimal": 0.21839080459770116,
+        "clipped_regret_cp": 6.649425287356322
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.2794042629705917,
+        "greedy_regret_cp": 63.277227722772274,
+        "optimal": 0.2376237623762376,
+        "clipped_regret_cp": 6.227722772277228
+      },
+      "sha256": "ce9862776c2e646f00b8a19b721c1df5568583721f0955ce520cabc0ce48507d",
+      "changed": 41798
+    },
+    "D-20270124": {
+      "train": {
+        "roots": 511,
+        "wdl_nll": 0.2909503935303925,
+        "greedy_regret_cp": 10.480430528375734,
+        "optimal": 0.7416829745596869,
+        "clipped_regret_cp": 1.3904109589041096
+      },
+      "validation": {
+        "roots": 87,
+        "wdl_nll": 0.3647578811612667,
+        "greedy_regret_cp": 58.49425287356322,
+        "optimal": 0.21839080459770116,
+        "clipped_regret_cp": 6.413793103448276
+      },
+      "test": {
+        "roots": 101,
+        "wdl_nll": 0.2791005044574788,
+        "greedy_regret_cp": 72.3069306930693,
+        "optimal": 0.18316831683168316,
+        "clipped_regret_cp": 6.643564356435643
+      },
+      "sha256": "512ffeaf91e750a8ec6f9a4fa12b4e3a789b70e2326c47a48dc0ade49bc86aab",
+      "changed": 41919
+    }
+  }
+}
