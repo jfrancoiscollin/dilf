@@ -1,0 +1,179 @@
+#include "position.hpp"
+#include "movegen.hpp"
+#include "engine.hpp"
+#include "scan_eval.hpp"
+#include "bitbase.hpp"
+#include <iostream>
+#include <vector>
+#include <random>
+#include <unordered_set>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <stdexcept>
+#include <iomanip>
+#include <cassert>
+using namespace std; using namespace jass;
+namespace jass::scan_eval { extern thread_local double mtdp_raw_white_cp; }
+using Clock=chrono::steady_clock;
+struct Leaf { Position p; bool terminal=false; int fixed=0; double a=1,b=1,x0=0; };
+struct Node { bool ismax; int leaf=-1; vector<int> kids; };
+struct Root { Color side; vector<Leaf> leaf; vector<Node> nodes; vector<int> actions; vector<double> c; vector<int> low; vector<vector<int>> high; int target=0; string fen; int phase=0; };
+pair<double,double> slopes(const Position&p, Color root){
+ int wm=popcount(p.white_men()),wk=popcount(p.white_kings()),bm=popcount(p.black_men()),bk=popcount(p.black_kings());
+ bool near=wk==bk&&abs(wm-bm)<=1;
+ double pos=bk?(wm+wk<=3?.125:near?.5:1.):1.;
+ double neg=wk?(bm+bk<=3?.125:near?.5:1.):1.;
+ return root==Color::White?make_pair(neg,pos):make_pair(pos,neg);
+}
+int tree(Root&r,const Position&p, vector<ZobristHash>&h,int d,int ply){
+ if(r.nodes.size()>60000)throw runtime_error("cap");
+ MoveList ml;generate_legal_moves(p,ml);
+ bool loss=ml.empty(),draw=p.halfmove_clock()>=FIFTY_MOVE_PLIES||count(h.begin(),h.end(),p.hash())>=2;
+ int i=r.nodes.size();r.nodes.push_back({p.side_to_move()==r.side,-1,{}});
+ if(loss||draw||(d<=0&&ml[0].num_captures==0)){
+  auto [a,b]=slopes(p,r.side);int j=r.leaf.size();r.leaf.push_back({p,loss||draw,loss?(p.side_to_move()==r.side?-30000+ply:30000-ply):0,a,b,0});r.nodes[i].leaf=j;return i;
+ }
+ h.push_back(p.hash());for(auto&m:ml){int child=tree(r,p.after(m),h,d-1,ply+1);r.nodes[i].kids.push_back(child);}h.pop_back();return i;
+}
+double q(const Root&r,int node,const vector<double>&v){
+ auto &n=r.nodes[node];if(n.leaf>=0)return v[n.leaf];double best=n.ismax?-1e99:1e99;for(auto k:n.kids)best=n.ismax?max(best,q(r,k,v)):min(best,q(r,k,v));return best;
+}
+void witness(const Root&r,int node,const vector<double>&v,bool fixedmax,vector<int>&out){
+ auto &n=r.nodes[node];if(n.leaf>=0){out.push_back(n.leaf);return;}
+ if(n.ismax==fixedmax){int b=n.kids.front();for(auto k:n.kids)if(fixedmax?q(r,k,v)>q(r,b,v):q(r,k,v)<q(r,b,v))b=k;witness(r,b,v,fixedmax,out);}
+ else for(auto k:n.kids)witness(r,k,v,fixedmax,out);
+}
+pair<double,double> bounds(const Leaf&l,double x){
+ if(l.terminal)return {double(l.fixed),double(l.fixed)};
+ double tangent=(l.x0<0?l.a:l.b)*x;
+ double lo=l.a<=l.b?tangent:min(l.a*x,l.b*x);
+ double hi=l.a<=l.b?max(l.a*x,l.b*x):tangent;
+ return {min(20000.,lo-1.500001),max(-20000.,hi+1.500001)};
+}
+int exact_from_raw(const Leaf& l,double rawwhite,Color root){
+ // Raw rounding is always white POV before the integer drawish scaling.
+ int z=int(floor(rawwhite+.5));double x=root==Color::White?z:-z;double s=x<0?l.a:l.b;
+ return clamp(int(x*s),-20000,20000);
+}
+struct Result { vector<double> v,x; };
+Result eval(const Root&r,scan_eval::ScanEvalNetwork&net,const vector<int>*ids=nullptr){
+ Result z;z.v.resize(r.leaf.size());z.x.resize(r.leaf.size());
+ auto one=[&](int i){auto &l=r.leaf[i];if(l.terminal){z.v[i]=l.fixed;z.x[i]=l.fixed;}else{int score=net.evaluate(l.p);double rw=scan_eval::mtdp_raw_white_cp;
+ z.v[i]=l.p.side_to_move()==r.side?score:-score;z.x[i]=r.side==Color::White?rw:-rw;
+ if(z.v[i]!=exact_from_raw(l,rw,r.side))throw runtime_error("raw reconstruction mismatch");
+ }};
+ if(ids)for(int i:*ids)one(i);else for(int i=0;i<int(r.leaf.size());++i)one(i);return z;
+}
+vector<int> witness_ids(const Root&r){auto a=r.low;for(auto&v:r.high)a.insert(a.end(),v.begin(),v.end());sort(a.begin(),a.end());a.erase(unique(a.begin(),a.end()),a.end());return a;}
+double certificate(const Root&r,const Result&z){
+ double lo=1e99;for(int i:r.low)lo=min(lo,bounds(r.leaf[i],z.x[i]).first);
+ double loss=0;for(int a=0;a<int(r.actions.size());++a)if(r.c[a]>0){
+ double hi=-1e99;for(int i:r.high[a])hi=max(hi,bounds(r.leaf[i],z.x[i]).second);loss=max(loss,r.c[a]+hi-lo);
+ }return loss;
+}
+int main(int argc,char**argv){
+ unsetenv("MTDP_PACK16");unsetenv("JASS_DENSE_REMAP");
+ string err;auto w=scan_eval::load_scan_weights(argv[1],&err);if(!w||w->fm_rank!=0||w->pat.empty())throw runtime_error(err);
+ scan_eval::ScanEvalNetwork anchor(*w);vector<Root> roots;unordered_set<ZobristHash> keys;mt19937 rng(20270351);int phaseCount[3]={};int caps=0,terminal_roots=0;auto begin=Clock::now();
+ // Independent genuine legal random trajectories. One root per trajectory,
+ // phase quotas determined from material, never from scores or teacher values.
+ for(int attempt=0;attempt<1200&&roots.size()<72;attempt++){
+   int phase=attempt%3;if(phaseCount[phase]>=24)continue;
+   Position p=Position::start_position();vector<ZobristHash> hist;
+   int until=phase==0?12+rng()%18:phase==1?35+rng()%50:80+rng()%100;
+   for(int j=0;j<until;j++){MoveList ml;generate_legal_moves(p,ml);if(!ml.size()||p.halfmove_clock()>=FIFTY_MOVE_PLIES||count(hist.begin(),hist.end(),p.hash())>=2)break;hist.push_back(p.hash());p=p.after(ml[rng()%ml.size()]);}
+   int countpieces=popcount(p.white_men()|p.white_kings()|p.black_men()|p.black_kings());
+   int observed=countpieces>24?0:countpieces>12?1:2;if(observed!=phase||keys.count(p.hash()))continue;
+   MoveList ml;generate_legal_moves(p,ml);if(ml.size()<2||p.halfmove_clock()>=FIFTY_MOVE_PLIES||count(hist.begin(),hist.end(),p.hash())>=2){terminal_roots++;continue;}
+   Root r;r.side=p.side_to_move();r.fen=p.to_fen();r.phase=phase;auto h=hist;h.push_back(p.hash());
+   try{for(auto&m:ml)r.actions.push_back(tree(r,p.after(m),h,2,1));}catch(const runtime_error&){caps++;continue;}
+   auto z=eval(r,anchor);for(int i=0;i<int(r.leaf.size());++i)r.leaf[i].x0=z.x[i];
+   vector<double> score;for(auto node:r.actions)score.push_back(q(r,node,z.v));r.target=max_element(score.begin(),score.end())-score.begin();double best=score[r.target];
+   // Target costs bounded in cp, terminal leaves are allowed.
+   for(auto s:score)r.c.push_back(min(50.,max(0.,best-s-10.)));
+   witness(r,r.actions[r.target],z.v,true,r.low);r.high.resize(r.actions.size());for(int a=0;a<int(r.actions.size());a++)if(r.c[a]>0)witness(r,r.actions[a],z.v,false,r.high[a]);
+   keys.insert(p.hash());phaseCount[phase]++;roots.push_back(move(r));
+ }
+ double setup=chrono::duration<double>(Clock::now()-begin).count();if(roots.size()!=72)throw runtime_error("phase quotas");
+ size_t leaves=0,wleaves=0,term=0,asym=0,actions=0;vector<vector<int>> ids;for(auto&r:roots){ids.push_back(witness_ids(r));leaves+=r.leaf.size();wleaves+=ids.back().size();actions+=r.actions.size();for(auto&l:r.leaf){term+=l.terminal;asym+=!l.terminal&&l.a!=l.b;}}
+ cout<<setprecision(12)<<"SETUP "<<roots.size()<<" "<<actions<<" "<<leaves<<" "<<wleaves<<" "<<term<<" "<<asym<<" "<<caps<<" "<<terminal_roots<<" "<<setup<<"\n";
+ for(int i=0;i<int(roots.size());++i)cout<<"ROOT "<<i<<" "<<roots[i].phase<<" "<<roots[i].fen<<" "<<roots[i].leaf.size()<<" "<<ids[i].size()<<"\n";
+ mt19937 gen(20270352);double maxerror=0,maxgap=0;size_t checked_leaves=0,checks=0,signchange=0,saturations=0,changed_decisions=0,cert_zero=0;double sumfull=0,sumwit=0;
+ for(int k=0;k<16;k++){
+   scan_eval::ScanWeights v=*w;double scale=k==0?1:k==1?0:k==2?10:k==3?-1:k==4?100:1;
+   int amp=k<5?0:5*(k-4);
+   auto alter=[&](int a){return int(round(scale*a))+(amp?int(gen()%(2*amp+1))-amp:0);};
+   for(auto&p:v.pat){p.mg=alter(p.mg);p.eg=alter(p.eg);}for(auto&x:v.ext_mg)x=alter(x);for(auto&x:v.ext_eg)x=alter(x);
+   scan_eval::ScanEvalNetwork net(move(v));size_t localchanges=0;double sumdirect=0,sumcert=0;int localviol=0;
+   for(int i=0;i<int(roots.size());++i){auto&r=roots[i];
+     auto t=Clock::now();Result full=eval(r,net);sumfull+=chrono::duration<double>(Clock::now()-t).count();
+     t=Clock::now();Result wit=eval(r,net,&ids[i]);double cert=certificate(r,wit);sumwit+=chrono::duration<double>(Clock::now()-t).count();
+     for(int n:ids[i])if(full.v[n]!=wit.v[n]||full.x[n]!=wit.x[n])throw runtime_error("witness parity");
+     for(int j=0;j<int(r.leaf.size());++j){auto [lo,hi]=bounds(r.leaf[j],full.x[j]);if(full.v[j]<lo-1e-8||full.v[j]>hi+1e-8)throw runtime_error("leaf bound");checked_leaves++;if(!r.leaf[j].terminal){signchange+=(full.x[j]<0)!=(r.leaf[j].x0<0);saturations+=abs(full.v[j])==20000;}}
+     vector<double> score;for(auto a:r.actions)score.push_back(q(r,a,full.v));double best=*max_element(score.begin(),score.end());double direct=0,regret=0;int best_idx=-1;
+     for(int a=0;a<int(score.size());a++){if(r.c[a]>0)direct=max(direct,r.c[a]+score[a]-score[r.target]);if(score[a]==best){regret=max(regret,r.c[a]);if(best_idx<0)best_idx=a;}}
+     if(regret>direct+1e-8||direct>cert+1e-8)throw runtime_error("cert violation");checks++;cert_zero+=cert==0;localchanges+=best_idx!=r.target;maxgap=max(maxgap,cert-direct);sumdirect+=direct;sumcert+=cert;
+   }
+   changed_decisions+=localchanges;
+   cout<<"MODEL "<<k<<" "<<scale<<" "<<amp<<" "<<localchanges<<" "<<sumdirect/roots.size()<<" "<<sumcert/roots.size()<<"\n";
+ }
+ cout<<"RESULT "<<checks<<" "<<checked_leaves<<" "<<signchange<<" "<<saturations<<" "<<changed_decisions<<" "<<cert_zero<<" "<<maxgap<<" "<<sumfull<<" "<<sumwit<<"\n";
+}
+
+---HOLDOUT DIFF---
+--- mtdp_native_witness_20261226/native_witness.cpp	2026-12-26 16:59:13.470184846 +0100
++++ mtdp_native_witness_20261226/native_witness_holdout.cpp	2026-12-26 16:59:46.852384130 +0100
+@@ -75,7 +75,7 @@
+ int main(int argc,char**argv){
+  unsetenv("MTDP_PACK16");unsetenv("JASS_DENSE_REMAP");
+  string err;auto w=scan_eval::load_scan_weights(argv[1],&err);if(!w||w->fm_rank!=0||w->pat.empty())throw runtime_error(err);
+- scan_eval::ScanEvalNetwork anchor(*w);vector<Root> roots;unordered_set<ZobristHash> keys;mt19937 rng(20270351);int phaseCount[3]={};int caps=0,terminal_roots=0;auto begin=Clock::now();
++ scan_eval::ScanEvalNetwork anchor(*w);vector<Root> roots;unordered_set<ZobristHash> keys;mt19937 rng(20270353);int phaseCount[3]={};int caps=0,terminal_roots=0;auto begin=Clock::now();
+  // Independent genuine legal random trajectories. One root per trajectory,
+  // phase quotas determined from material, never from scores or teacher values.
+  for(int attempt=0;attempt<1200&&roots.size()<72;attempt++){
+@@ -99,7 +99,7 @@
+  size_t leaves=0,wleaves=0,term=0,asym=0,actions=0;vector<vector<int>> ids;for(auto&r:roots){ids.push_back(witness_ids(r));leaves+=r.leaf.size();wleaves+=ids.back().size();actions+=r.actions.size();for(auto&l:r.leaf){term+=l.terminal;asym+=!l.terminal&&l.a!=l.b;}}
+  cout<<setprecision(12)<<"SETUP "<<roots.size()<<" "<<actions<<" "<<leaves<<" "<<wleaves<<" "<<term<<" "<<asym<<" "<<caps<<" "<<terminal_roots<<" "<<setup<<"\n";
+  for(int i=0;i<int(roots.size());++i)cout<<"ROOT "<<i<<" "<<roots[i].phase<<" "<<roots[i].fen<<" "<<roots[i].leaf.size()<<" "<<ids[i].size()<<"\n";
+- mt19937 gen(20270352);double maxerror=0,maxgap=0;size_t checked_leaves=0,checks=0,signchange=0,saturations=0,changed_decisions=0,cert_zero=0;double sumfull=0,sumwit=0;
++ mt19937 gen(20270354);double maxerror=0,maxgap=0;size_t checked_leaves=0,checks=0,signchange=0,saturations=0,changed_decisions=0,cert_zero=0;double sumfull=0,sumwit=0;
+  for(int k=0;k<16;k++){
+    scan_eval::ScanWeights v=*w;double scale=k==0?1:k==1?0:k==2?10:k==3?-1:k==4?100:1;
+    int amp=k<5?0:5*(k-4);
+@@ -107,8 +107,12 @@
+    for(auto&p:v.pat){p.mg=alter(p.mg);p.eg=alter(p.eg);}for(auto&x:v.ext_mg)x=alter(x);for(auto&x:v.ext_eg)x=alter(x);
+    scan_eval::ScanEvalNetwork net(move(v));size_t localchanges=0;double sumdirect=0,sumcert=0;int localviol=0;
+    for(int i=0;i<int(roots.size());++i){auto&r=roots[i];
+-     auto t=Clock::now();Result full=eval(r,net);sumfull+=chrono::duration<double>(Clock::now()-t).count();
+-     t=Clock::now();Result wit=eval(r,net,&ids[i]);double cert=certificate(r,wit);sumwit+=chrono::duration<double>(Clock::now()-t).count();
++     Result full,wit;double cert=0;double tf=0,tw=0;
++     for(int rep=0;rep<4;rep++){
++      auto runfull=[&](){auto t=Clock::now();full=eval(r,net);volatile double sink=0;for(auto a:r.actions)sink=sink+q(r,a,full.v);tf+=chrono::duration<double>(Clock::now()-t).count();};
++      auto runwit=[&](){auto t=Clock::now();wit=eval(r,net,&ids[i]);cert=certificate(r,wit);tw+=chrono::duration<double>(Clock::now()-t).count();};
++      if((rep+i+k)%2==0){runfull();runwit();}else{runwit();runfull();}
++     }sumfull+=tf;sumwit+=tw;
+      for(int n:ids[i])if(full.v[n]!=wit.v[n]||full.x[n]!=wit.x[n])throw runtime_error("witness parity");
+      for(int j=0;j<int(r.leaf.size());++j){auto [lo,hi]=bounds(r.leaf[j],full.x[j]);if(full.v[j]<lo-1e-8||full.v[j]>hi+1e-8)throw runtime_error("leaf bound");checked_leaves++;if(!r.leaf[j].terminal){signchange+=(full.x[j]<0)!=(r.leaf[j].x0<0);saturations+=abs(full.v[j])==20000;}}
+      vector<double> score;for(auto a:r.actions)score.push_back(q(r,a,full.v));double best=*max_element(score.begin(),score.end());double direct=0,regret=0;int best_idx=-1;
+
+---PROBE DIFF---
+--- mtdp_rc2_source/src/scan_eval.cpp	2026-12-24 23:02:16.791425604 +0100
++++ mtdp_native_witness_20261226/scan_eval_probe.cpp	2026-12-26 16:59:00.541528709 +0100
+@@ -24,6 +24,7 @@
+ #include <unordered_map>
+ 
+ namespace jass::scan_eval {
++thread_local double mtdp_raw_white_cp = 0.0;
+ 
+ // B2 V1 — compact `pat` in place : dense[0] = {0,0}, then one slot per DISTINCT
+ // non-zero (mg,eg) pair ; build remap[col] → slot so the gather can run
+@@ -770,6 +771,7 @@
+ #endif
+ 
+     const double cp_black = pu_black * 100.0;
++    mtdp_raw_white_cp = -cp_black;
+ #ifdef JASS_SCAN_EXACT_EVAL
+     // Scan first rounds its WHITE-POV blended score with floor(x + 0.5),
+     // then applies the integer drawish-material division, and only afterwards
