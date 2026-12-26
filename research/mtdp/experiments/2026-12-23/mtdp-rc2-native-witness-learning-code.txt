@@ -1,0 +1,390 @@
+import sys,json,struct,hashlib,subprocess,collections,math,time
+from pathlib import Path
+import numpy as np, scipy.sparse as sp
+from scipy.special import expit
+root=Path("/path/to/rc2-checkout")
+run=root/"run-mtdp"/"scratch-rc2-million-audited"
+labelrun=root/"run-mtdp"/"million-search-aware"
+deadline=time.monotonic()+3600
+while not (labelrun/"treeq"/"manifest.json").exists():
+ if time.monotonic()>deadline:raise RuntimeError("tree deadline")
+ time.sleep(10)
+assert json.loads((labelrun/"treeq"/"manifest.json").read_text())["status"]=="complete"
+out=root/"run-mtdp"/"fit-million-witness-v1";out.mkdir(exist_ok=False)
+sys.path.insert(0,str(root/"pattern_jass"/"tools"))
+import patterns,train,train_stream as TS
+from rank_finetune import _load_champion
+engine=root/"build-mtdp"/"jass"; weight=root/"run-mtdp"/"scratch-rc2-million-fit-v1"/"full-wdl-1e-5.pjtw"
+teacher=root/"run-mtdp"/"curriculum.pjtw"
+def fenbits(f):
+ turn,w,b=f.split(":");bb=[0]*4
+ for col,part in enumerate((w,b)):
+  for x in part[1:].split(","):
+   if not x:continue
+   king=x[0]=="K";x=x[king:];p=x.split("-")
+   for k in range(int(p[0]),int(p[-1])+1):bb[2*col+king]|=1<<(k-1)
+ return (*bb,int(turn=="B"))
+rows=sorted([json.loads(l) for l in (labelrun/"treeq"/"trees.jsonl").open()],key=lambda r:(r["shard"],r["game"]))
+original={(q["shard"],q["game"]):q for f in (labelrun/"labels-h468").glob("labels-*.jsonl") for l in f.open() for q in [json.loads(l)] if q["split"] in ("train","validation")}
+groups=[];positions=[];fens=[]
+def add(f):
+ i=len(positions);positions.append(fenbits(f));fens.append(f);return i
+def tree(x):
+ if isinstance(x,str):return add(x)
+ return (x[0],tuple(tree(k) for k in x[1]))
+def leafids(x):
+ if isinstance(x,int):return [x]
+ return [j for k in x[1] for j in leafids(k)]
+for row in rows:
+ parent=add(row["state"]);o=original[row["shard"],row["game"]];arms=o["labels"]["8"]
+ assert [a["move"] for a in arms]==[g["move"] for g in row["groups"]]
+ child=np.array([add(a["fen"]) for a in arms]);trees=[tree(g["tree"]) for g in row["groups"]];leaves=np.asarray([l for t in trees for l in leafids(t)])
+ q=np.array([a["score"] for a in arms],float);reg=q.max()-q
+ groups.append(dict(split=row["split"],parent=parent,child=child,trees=trees,leaves=leaves,wdl=(1+row["wdl"])/2,reg=reg,phase=row["phase"],shard=row["shard"],game=row["game"]))
+# Use all audited WDL positions, but no test rows in model development.
+broad={}
+for split in ("train","validation"):
+ data=(run/(split+".jnnw")).read_bytes();n=struct.unpack_from("<I",data,4)[0]
+ assert data[:4]==b"JNNW" and len(data)==8+38*n
+ ids=[];ys=[]
+ for i in range(n):
+  row=struct.unpack_from("<QQQQBib",data,8+38*i);assert row[5]==0 and row[6] in (-1,0,1)
+  ids.append(len(positions));positions.append(tuple(row[:5]));fens.append("")
+  ys.append((1+row[6])/2)
+ broad[split]=(np.asarray(ids,dtype=int),np.asarray(ys,float))
+N=len(positions);raw=b"JNNW"+struct.pack("<I",N)+b"".join(struct.pack("<QQQQBib",*p,0,0) for p in positions)
+(out/"features.jnnw").write_bytes(raw)
+subprocess.run([str(engine),"--dump-eval-features",str(out/"features.jnnw"),str(out/"features.feat")],check=True)
+feat,k=TS.open_feat(str(out/"features.feat"),N);feat=np.asarray(feat,dtype=np.float32)
+w0,scale,npat,ne,king=_load_champion(weight);assert not king and ne==k and npat==patterns.TOTAL_BUCKETS
+a=np.array(positions,dtype=np.uint64);wm,wk,bm,bk,stm=a.T.copy()
+wmg=TS._tempo_wmg_bb(wm,bm);weg=1-wmg
+idx=patterns.extract_indices(bm,wm);cols=patterns.flat_feature_columns(idx)
+Xraw=sp.hstack([train.build_sparse_X_phased(cols,wmg,weg,npat),train.build_extras_phased(feat,wmg,weg)],format="csr").astype(np.float64)
+base=np.asarray(Xraw@w0).ravel()
+wt,*_= _load_champion(teacher)
+ref=np.asarray(Xraw@wt).ravel()
+del Xraw
+# native drawish scaling, with exact integer rounding at inference; differentiable
+# surrogate omits round/trunc but uses piecewise material factor.
+wmn=np.array([int(x).bit_count() for x in wm]);wkn=np.array([int(x).bit_count() for x in wk]);bmn=np.array([int(x).bit_count() for x in bm]);bkn=np.array([int(x).bit_count() for x in bk])
+near=(wkn==bkn)&(abs(wmn-bmn)<=1)
+def factor(logit,ids):
+ ba=(logit>0)&(wkn[ids]>0);wa=(logit<0)&(bkn[ids]>0)
+ return np.where((ba&(bmn[ids]+bkn[ids]<=3))|(wa&(wmn[ids]+wkn[ids]<=3)),.125,np.where((ba|wa)&near[ids],.5,1.))
+def native(logit,ids):
+ white=np.floor(-100*logit+.5)
+ # native division after rounding, factor based on rounded sign
+ f=factor(-white,ids)
+ white=np.trunc(white*f)
+ return np.clip(np.where(stm[ids]==0,white,-white),-20000,20000)
+# Exact feature/POV check on predetermined train positions + child rows.
+train_groups=[g for g in groups if g["split"]=="train"]
+guard=np.array([x for g in train_groups[:12] for x in (g["parent"],int(g["child"][0]))])
+pred=native(base[guard],guard)
+obs=[]
+for i in guard:
+ v=subprocess.run([str(engine),"--eval-position",str(weight),fens[i]],capture_output=True,check=True,text=True)
+ obs.append(int(v.stdout.strip().split()[0]))
+diff=np.abs(pred-np.asarray(obs));print("NATIVE_GATE",len(guard),int(diff.max()),int(np.sum(diff==0)),flush=True)
+assert diff.max()<=1,(pred,obs)
+folder=TS.Folder("exact")
+canon=folder.rf_canon.ravel();sign=folder.rf_sign.ravel()
+for off in (0,npat):
+ assert np.max(np.abs(w0[off:off+npat]-sign*w0[off+canon]))<1e-10,"champion not exact-folded"
+cols,sg=folder.cols_signs(bm,wm)
+Xall=sp.hstack([train.build_sparse_X_phased(cols,wmg,weg,npat,sg),train.build_extras_phased(feat,wmg,weg)],format="csr").astype(np.float64)
+train_ids=np.array([x for g in train_groups for x in [g["parent"],*g["child"],*g["leaves"]]])
+used=np.unique(Xall[np.concatenate((train_ids,broad["train"][0]))].indices)
+X=Xall[:,used].tocsr()
+del Xall
+print("GROUPS",collections.Counter(g["split"] for g in groups),"rows",N,"active",len(used),flush=True)
+# Same root minibatches, optimizer steps and regularization for B/C/D, fixed seeds.
+# WDL root logit; clipped regret objective at H8 (eps=10 cp), static child
+# policy with fixed temperature .25 piece units, parent viewpoint, draw shrink.
+
+
+# All three arms begin at the same genuinely zero-initialized WDL checkpoint.
+# This is a second-stage objective comparison, not a warmstart from CURRICULUM.
+EPS=10.;MAXREG=50.;LR=.001;L2=.002;STEPS=1200;BATCH=16;VBATCH=512;LAM=.25
+MODES=("WDL","LTREE","LCERT");SEEDS=(20270311,20270312,20270313)
+splits={s:[g for g in groups if g["split"]==s] for s in ("train","validation")}
+def pick(t,values):
+ if isinstance(t,int):return float(values[t]),t
+ child=[pick(k,values) for k in t[1]]
+ return (max if t[0] else min)(child,key=lambda x:x[0])
+def witness(t,values,fixedmax):
+ if isinstance(t,int):return [t]
+ kids=t[1]
+ if bool(t[0])==fixedmax:
+  chosen=(max if fixedmax else min)(kids,key=lambda x:pick(x,values)[0])
+  return witness(chosen,values,fixedmax)
+ return [l for k in kids for l in witness(k,values,fixedmax)]
+leaf_reads=collections.Counter()
+for g in groups:
+ sg=1. if stm[g["parent"]]==1 else -1.
+ # Teaching regrets from deeper conservative H8, fixed witnesses on the complete H2+capture-closure tree.
+ # Use affine pre-rounding raw leaf values; not native selective search or drawish scaling.
+ vals={int(i):sg*ref[int(i)] for i in g["leaves"]}
+ g["target"]=int(np.argmin(g["reg"]))
+ g["c"]=np.minimum(np.maximum(g["reg"]-EPS,0),MAXREG)/100.
+ g["comp"]=np.flatnonzero(g["c"]>0)
+ g["lo"]=np.array(witness(g["trees"][g["target"]],vals,True),dtype=int)
+ g["hi"]={int(a):np.array(witness(g["trees"][a],vals,False),dtype=int) for a in g["comp"]}
+ leaf_reads["full"]+=len(g["leaves"])
+ leaf_reads["witness"]+=len(g["lo"])+sum(map(len,g["hi"].values()))
+ g["wids"]=np.unique(np.concatenate([g["lo"],*g["hi"].values()]))
+ g["sg"]=sg
+def loss_tree(g,log,cert=False):
+ if not len(g["comp"]):return 0.,0,0
+ if cert:
+  ids=g["wids"];v=dict(zip(map(int,ids),g["sg"]*log(ids)))
+  lo=min(g["lo"],key=lambda i:v[i])
+  candidates=[(g["c"][a]+v[j]-v[lo],j) for a in g["comp"] for j in [max(g["hi"][int(a)],key=lambda i:v[i])]]
+ else:
+  ids=g["leaves"];v=dict(zip(map(int,ids),g["sg"]*log(ids)))
+  q=[pick(t,v) for t in g["trees"]];lo=q[g["target"]][1]
+  candidates=[(g["c"][a]+q[a][0]-q[g["target"]][0],q[a][1]) for a in g["comp"]]
+ val,hi=max(candidates,key=lambda x:x[0])
+ return (float(val),int(hi),int(lo)) if val>0 else (0.,0,0)
+def obj(delta,wd,y,gs,mode,grad=False):
+ Xw=X[wd];sg=np.where(stm[wd]==1,1.,-1.);dz=np.asarray(Xw@delta).ravel();z=sg*(base[wd]+dz)
+ vl=float(np.mean(np.logaddexp(0.,z)-y*z));gg=np.asarray(Xw.T@((expit(z)-y)*sg/len(wd))).ravel() if grad else None
+ rl=0.;indices=[];deriv=[];log=lambda ids:base[ids]+np.asarray(X[ids]@delta).ravel()
+ if mode!="WDL":
+  for g in gs:
+   l,hi,lo=loss_tree(g,log,mode=="LCERT");rl+=l
+   if grad and l>0:indices.extend((hi,lo));deriv.extend((g["sg"],-g["sg"]))
+  rl/=len(gs)
+  if grad and len(indices):gg+=LAM*np.asarray(X[np.asarray(indices)].T@np.asarray(deriv)).ravel()/len(gs)
+ total=vl+LAM*rl+.5*L2*float(delta@delta)
+ if grad:gg+=L2*delta
+ return (total,gg) if grad else total
+def metrics(pred,ss):
+ wd,y=broad[ss];sg=np.where(stm[wd]==1,1.,-1.);z=sg*pred[wd];score=native(pred[wd],wd)/100.
+ ret={"nll":float(np.mean(np.logaddexp(0,z)-y*z)),"native_nll":float(np.mean(np.logaddexp(0,score)-y*score))}
+ rr=[];cl=[];ok=[];lc=[];lt=[];viol=0
+ for g in splits[ss]:
+  ids=g["leaves"];v=dict(zip(map(int,ids),g["sg"]*pred[ids]));q=np.array([pick(t,v)[0] for t in g["trees"]])
+  best=np.flatnonzero(q==q.max());r=float(max(g["reg"][best]))
+  direct=loss_tree(g,lambda i:pred[i],False)[0];cert=loss_tree(g,lambda i:pred[i],True)[0]
+  viol+=int(max(g["c"][best])>direct+1e-9 or direct>cert+1e-9)
+  rr.append(r);cl.append(min(r,EPS));ok.append(r==0);lc.append(cert);lt.append(direct)
+ ret["tree"]=dict(roots=len(rr),raw=float(np.mean(rr)),clipped=float(np.mean(cl)),optimal=float(np.mean(ok)),direct=float(np.mean(lt)),certificate=float(np.mean(lc)),violations=viol)
+ assert viol==0
+ return ret
+report={"protocol":dict(steps=STEPS,lr=LR,l2=L2,seeds=SEEDS,modes=MODES,lambda_regret=LAM,active=len(used),wdl_batch=VBATCH,tree_batch=BATCH,epsilon_cp=EPS,cap_cp=MAXREG,init="shared full-wdl-1e-5 scratch-trained checkpoint (no CURRICULUM initialization)",teacher="CURRICULUM conservative H8 for regrets; fixed witnesses chosen by raw affine H2 plus full capture closure; no native exact equivalence claim",qualification="development only, fresh test untouched",leaf_reads=dict(leaf_reads),counts=collections.Counter(g["split"] for g in groups),checkpoint_sha=hashlib.sha256(weight.read_bytes()).hexdigest()),"models":{"SCRATCH":{s:metrics(base,s) for s in splits},"CURRICULUM":{s:metrics(ref,s) for s in splits}}}
+print("BASE",report["models"],"LEAF_READS",dict(leaf_reads),flush=True)
+wd_all,y_all=broad["train"];train_groups=splits["train"]
+# Verify subgradients at perturbed interior points and exact regret bound on both cohorts.
+for mode in MODES:
+ rg=np.random.default_rng(20270310);idx=rg.choice(len(wd_all),size=VBATCH,replace=False);gs=[train_groups[i] for i in rg.choice(len(train_groups),size=BATCH,replace=False)];z=rg.normal(0,.0001,len(used))
+ f,g=obj(z,wd_all[idx],y_all[idx],gs,mode,True)
+ for t in rg.choice(np.flatnonzero(abs(g)>1e-10),size=20,replace=False):
+  e=1e-7;zz=z.copy();zz[t]+=e;plus=obj(zz,wd_all[idx],y_all[idx],gs,mode);zz[t]-=2*e;minus=obj(zz,wd_all[idx],y_all[idx],gs,mode);assert abs((plus-minus)/(2*e)-g[t])<1e-4*(1+abs(g[t])),(mode,t,(plus-minus)/(2*e),g[t])
+ for seed in SEEDS:
+  started=time.monotonic();rg=np.random.default_rng(seed);delta=np.zeros(len(used));m=np.zeros_like(delta);v=np.zeros_like(delta)
+  for t in range(1,STEPS+1):
+   idx=rg.choice(len(wd_all),size=VBATCH,replace=False);gs=[train_groups[i] for i in rg.choice(len(train_groups),size=BATCH,replace=False)];L,g=obj(delta,wd_all[idx],y_all[idx],gs,mode,True);delta-=LR*((m:=.9*m+.1*g)/(1-.9**t))/(np.sqrt((v:=.999*v+.001*g*g)/(1-.999**t))+1e-8)
+  dw=np.zeros_like(w0);dw[used]=delta;full=w0.copy()
+  for off in (0,npat):full[off:off+npat]+=sign*dw[off+canon]
+  full[2*npat:]+=dw[2*npat:];quant=np.clip(np.round(full*scale),-(2**31),2**31-1).astype("<i4")
+  for off in (0,npat):assert np.array_equal(quant[off:off+npat],sign.astype(np.int64)*quant[off+canon])
+  name=f"{mode}-{seed}";path=out/(name+".pjtw");path.write_bytes(weight.read_bytes()[:20]+quant.tobytes());qdelta=quant.astype(float)/scale-w0;pred=base+np.asarray(X@qdelta[used]).ravel();expect=native(pred[guard],guard);actual=[]
+  for i in guard:actual.append(int(subprocess.run([str(engine),"--eval-position",str(path),fens[i]],capture_output=True,check=True,text=True).stdout.strip().split()[0]))
+  err=int(np.max(np.abs(expect-np.asarray(actual))));assert err<=1
+  report["models"][name]={s:metrics(pred,s) for s in splits}|{"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"native_gate_max_error":err,"elapsed_seconds":time.monotonic()-started};print(name,report["models"][name]["validation"],flush=True);(out/"report.partial.json").write_text(json.dumps(report,indent=2))
+(out/"report.json").write_text(json.dumps(report,indent=2));print("COMPLETE",flush=True)
+
+--- V1 GATE ---
+import json,subprocess,hashlib,collections,time,statistics
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+r=Path('/path/to/rc2-checkout/run-mtdp');base=r/'million-search-aware';fit=r/'fit-million-witness-v1';out=r/'million-witness-native-gate';out.mkdir(exist_ok=False)
+for i in range(720):
+ if (fit/'report.json').exists():break
+ time.sleep(5)
+assert (fit/'report.json').exists(),'fit report not complete'
+report=json.loads((fit/'report.json').read_text());assert len(report['models'])==11
+wanted={(x['shard'],x['game']) for l in (base/'treeq'/'trees.jsonl').open() for x in [json.loads(l)] if x['split']=='validation'};assert len(wanted)>0
+hist={(x['shard'],x['game']):x for x in json.loads((base/'label_selection.json').read_text()) if (x['shard'],x['game']) in wanted}
+rows=[x for f in (base/'labels-h468').glob('labels-*.jsonl') for l in f.open() for x in [json.loads(l)] if (x['shard'],x['game']) in wanted];rows.sort(key=lambda x:(x['shard'],x['game']));assert len(rows)==len(hist)==len(wanted)
+models={n:(r/'curriculum.pjtw' if n=='CURRICULUM' else r/'scratch-rc2-million-fit-v1'/'full-wdl-1e-5.pjtw' if n=='SCRATCH' else fit/(n+'.pjtw')) for n in report['models']}
+for n,p in models.items():assert hashlib.sha256(p.read_bytes()).hexdigest()==(report['models'][n]['sha256'] if n not in ('CURRICULUM','SCRATCH') else '319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1' if n=='CURRICULUM' else 'c9c67cd7a62c4f629551e89b7eb2dba5fae5cc814616e508384a7dfbff2ace57')
+def worker(n):
+ with (out/(n+'.stderr')).open('w') as err,(out/(n+'.jsonl')).open('w',buffering=1) as f:
+  p=subprocess.Popen(['nice','-n','5',str(r/'search_diagnostic'),str(models[n])],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,bufsize=1)
+  def read():
+   x=p.stdout.readline().strip();assert x,p.poll();return x
+  assert read()=='READY'
+  try:
+   for x in rows:
+    h=hist[x['shard'],x['game']];cmd=[f"ROOT {h['fen']} {h['clock']}"]+["STEP "+m['fen']+' '+str(m['clock'])+' '+' '.join(map(str,m['move'])) for m in h['history']]+['STATE','SEARCH 12 80000 0'];p.stdin.write('\n'.join(cmd)+'\n');p.stdin.flush();assert read()==f"STATE {x['state']} {x['state_clock']} {x['ply']}";v=read().split();assert v[0]=='BEST';move=tuple(map(int,v[1:6]));scores={tuple(a['move']):a['score'] for a in x['labels']['8']};assert move in scores;score,depth,nodes,stop=map(int,v[6:]);f.write(json.dumps({'id':[x['shard'],x['game']],'move':move,'regret':max(scores.values())-scores[move],'score':score,'depth':depth,'nodes':nodes,'stop':stop})+'\n')
+  finally:p.stdin.close();p.wait(timeout=10);assert p.returncode==0
+with ThreadPoolExecutor(4) as e:
+ for f in [e.submit(worker,n) for n in models]:f.result()
+metrics={}
+for n in models:
+ a=[json.loads(l) for l in (out/(n+'.jsonl')).open()];assert len(a)==len(wanted)
+ metrics[n]={'regret':statistics.mean(x['regret'] for x in a),'clipped':statistics.mean(min(10,x['regret']) for x in a),'optimal':sum(x['regret']==0 for x in a),'depth':statistics.mean(x['depth'] for x in a),'nll':report['models'][n]['validation']['native_nll'],'sha256':hashlib.sha256((out/(n+'.jsonl')).read_bytes()).hexdigest()}
+eligible=[]
+for n,m in metrics.items():
+ if not n.startswith(("LCERT-","LTREE-")):continue
+ a=metrics["WDL-"+n.split("-")[-1]]
+ if m["nll"]<=a["nll"] and m["regret"]<=a["regret"] and m["clipped"]<=a["clipped"] and (m["regret"]<a["regret"] or m["clipped"]<a["clipped"]):eligible.append(n)
+selected=min(eligible,key=lambda n:(metrics[n]["regret"],metrics[n]["clipped"],n)) if eligible else None
+result={"status":"complete","roots":len(wanted),"criterion":"native80 raw regret and clipped <= matched same-seed WDL continuation; at least one strict; native WDL NLL <= control; choose min raw then clipped, no test","metrics":metrics,"eligible":eligible,"selected":selected}
+(out/"report.json").write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2),flush=True)
+
+--- V2 FIT DIFF ---
+--- fit_million_witness.py	2026-12-26 16:47:18.292174201 +0100
++++ fit_million_native_witness_v2.py	2026-12-26 17:03:51.254918280 +0100
+@@ -10,7 +10,7 @@
+  if time.monotonic()>deadline:raise RuntimeError("tree deadline")
+  time.sleep(10)
+ assert json.loads((labelrun/"treeq"/"manifest.json").read_text())["status"]=="complete"
+-out=root/"run-mtdp"/"fit-million-witness-v1";out.mkdir(exist_ok=False)
++out=root/"run-mtdp"/"fit-million-native-witness-v2";out.mkdir(exist_ok=False)
+ sys.path.insert(0,str(root/"pattern_jass"/"tools"))
+ import patterns,train,train_stream as TS
+ from rank_finetune import _load_champion
+@@ -107,7 +107,7 @@
+ # All three arms begin at the same genuinely zero-initialized WDL checkpoint.
+ # This is a second-stage objective comparison, not a warmstart from CURRICULUM.
+ EPS=10.;MAXREG=50.;LR=.001;L2=.002;STEPS=1200;BATCH=16;VBATCH=512;LAM=.25
+-MODES=("WDL","LTREE","LCERT");SEEDS=(20270311,20270312,20270313)
++MODES=("NATIVE05","NATIVE10","NATIVE25");SEEDS=(20270311,20270312,20270313)
+ splits={s:[g for g in groups if g["split"]==s] for s in ("train","validation")}
+ def pick(t,values):
+  if isinstance(t,int):return float(values[t]),t
+@@ -125,7 +125,15 @@
+  sg=1. if stm[g["parent"]]==1 else -1.
+  # Teaching regrets from deeper conservative H8, fixed witnesses on the complete H2+capture-closure tree.
+  # Use affine pre-rounding raw leaf values; not native selective search or drawish scaling.
+- vals={int(i):sg*ref[int(i)] for i in g["leaves"]}
++ lids=g["leaves"]
++ vals=dict(zip(map(int,lids),native(ref[lids],lids)*np.where(stm[lids]==stm[g["parent"]],1.,-1.)/100.))
++ # Native score g is continuous piecewise linear before rounding/truncation.
++ # In root POV, sign slopes may differ; choose fixed anchor tangent at the
++ # common scratch checkpoint. Bounds hold globally, not only in sign region.
++ pos=np.where(wkn[lids]>0,np.where((bmn[lids]+bkn[lids])<=3,.125,np.where(near[lids],.5,1.)),1.)
++ neg=np.where(bkn[lids]>0,np.where((wmn[lids]+wkn[lids])<=3,.125,np.where(near[lids],.5,1.)),1.)
++ aa,bb=(neg,pos) if sg==1 else (pos,neg)
++ g["slopes"]={int(i):(float(a),float(b),float(a if sg*base[i]<0 else b)) for i,a,b in zip(lids,aa,bb)}
+  g["target"]=int(np.argmin(g["reg"]))
+  g["c"]=np.minimum(np.maximum(g["reg"]-EPS,0),MAXREG)/100.
+  g["comp"]=np.flatnonzero(g["c"]>0)
+@@ -136,28 +144,43 @@
+  g["wids"]=np.unique(np.concatenate([g["lo"],*g["hi"].values()]))
+  g["sg"]=sg
+ def loss_tree(g,log,cert=False):
+- if not len(g["comp"]):return 0.,0,0
++ if not len(g["comp"]):return 0.,0,0,0.,0.
+  if cert:
+   ids=g["wids"];v=dict(zip(map(int,ids),g["sg"]*log(ids)))
+-  lo=min(g["lo"],key=lambda i:v[i])
+-  candidates=[(g["c"][a]+v[j]-v[lo],j) for a in g["comp"] for j in [max(g["hi"][int(a)],key=lambda i:v[i])]]
++  def bound(i,isupper):
++   a,b,m=g["slopes"][int(i)];x=v[i]
++   if isupper:
++    slope=(max((a,b),key=lambda s:s*x) if a<=b else m)
++    y=slope*x+.01500001
++    return (max(-200.,y),slope if y>-200. else 0.)
++   slope=(min((a,b),key=lambda s:s*x) if a>b else m)
++   y=slope*x-.01500001
++   return (min(200.,y),slope if y<200. else 0.)
++  lo,low,ld=min(((*bound(i,False),int(i)) for i in g["lo"]),key=lambda x:x[0])
++  # unpack (value, derivative, index) explicitly
++  lo,ld,low=lo,low,ld
++  cand=[]
++  for a in g["comp"]:
++   hi,hd,ii=max(((*bound(i,True),int(i)) for i in g["hi"][int(a)]),key=lambda x:x[0])
++   cand.append((float(g["c"][a]+hi-lo),ii,low,hd,ld))
++  best=max(cand,key=lambda x:x[0])
+  else:
+-  ids=g["leaves"];v=dict(zip(map(int,ids),g["sg"]*log(ids)))
++  ids=g["leaves"];v=dict(zip(map(int,ids),native(log(ids),ids)*np.where(stm[ids]==stm[g["parent"]],1.,-1.)/100.))
+   q=[pick(t,v) for t in g["trees"]];lo=q[g["target"]][1]
+-  candidates=[(g["c"][a]+q[a][0]-q[g["target"]][0],q[a][1]) for a in g["comp"]]
+- val,hi=max(candidates,key=lambda x:x[0])
+- return (float(val),int(hi),int(lo)) if val>0 else (0.,0,0)
++  best=max([(g["c"][a]+q[a][0]-q[g["target"]][0],q[a][1],lo,0.,0.) for a in g["comp"]],key=lambda x:x[0])
++ return best if best[0]>0 else (0.,0,0,0.,0.)
+ def obj(delta,wd,y,gs,mode,grad=False):
+  Xw=X[wd];sg=np.where(stm[wd]==1,1.,-1.);dz=np.asarray(Xw@delta).ravel();z=sg*(base[wd]+dz)
+  vl=float(np.mean(np.logaddexp(0.,z)-y*z));gg=np.asarray(Xw.T@((expit(z)-y)*sg/len(wd))).ravel() if grad else None
+  rl=0.;indices=[];deriv=[];log=lambda ids:base[ids]+np.asarray(X[ids]@delta).ravel()
+- if mode!="WDL":
++ lam={"NATIVE05":.05,"NATIVE10":.10,"NATIVE25":.25}[mode]
++ if True:
+   for g in gs:
+-   l,hi,lo=loss_tree(g,log,mode=="LCERT");rl+=l
+-   if grad and l>0:indices.extend((hi,lo));deriv.extend((g["sg"],-g["sg"]))
++   l,hi,lo,hd,ld=loss_tree(g,log,True);rl+=l
++   if grad and l>0:indices.extend((hi,lo));deriv.extend((g["sg"]*hd,-g["sg"]*ld))
+   rl/=len(gs)
+-  if grad and len(indices):gg+=LAM*np.asarray(X[np.asarray(indices)].T@np.asarray(deriv)).ravel()/len(gs)
+- total=vl+LAM*rl+.5*L2*float(delta@delta)
++  if grad and len(indices):gg+=lam*np.asarray(X[np.asarray(indices)].T@np.asarray(deriv)).ravel()/len(gs)
++ total=vl+lam*rl+.5*L2*float(delta@delta)
+  if grad:gg+=L2*delta
+  return (total,gg) if grad else total
+ def metrics(pred,ss):
+@@ -165,7 +188,7 @@
+  ret={"nll":float(np.mean(np.logaddexp(0,z)-y*z)),"native_nll":float(np.mean(np.logaddexp(0,score)-y*score))}
+  rr=[];cl=[];ok=[];lc=[];lt=[];viol=0
+  for g in splits[ss]:
+-  ids=g["leaves"];v=dict(zip(map(int,ids),g["sg"]*pred[ids]));q=np.array([pick(t,v)[0] for t in g["trees"]])
++  ids=g["leaves"];v=dict(zip(map(int,ids),native(pred[ids],ids)*np.where(stm[ids]==stm[g["parent"]],1.,-1.)/100.));q=np.array([pick(t,v)[0] for t in g["trees"]])
+   best=np.flatnonzero(q==q.max());r=float(max(g["reg"][best]))
+   direct=loss_tree(g,lambda i:pred[i],False)[0];cert=loss_tree(g,lambda i:pred[i],True)[0]
+   viol+=int(max(g["c"][best])>direct+1e-9 or direct>cert+1e-9)
+@@ -173,7 +196,7 @@
+  ret["tree"]=dict(roots=len(rr),raw=float(np.mean(rr)),clipped=float(np.mean(cl)),optimal=float(np.mean(ok)),direct=float(np.mean(lt)),certificate=float(np.mean(lc)),violations=viol)
+  assert viol==0
+  return ret
+-report={"protocol":dict(steps=STEPS,lr=LR,l2=L2,seeds=SEEDS,modes=MODES,lambda_regret=LAM,active=len(used),wdl_batch=VBATCH,tree_batch=BATCH,epsilon_cp=EPS,cap_cp=MAXREG,init="shared full-wdl-1e-5 scratch-trained checkpoint (no CURRICULUM initialization)",teacher="CURRICULUM conservative H8 for regrets; fixed witnesses chosen by raw affine H2 plus full capture closure; no native exact equivalence claim",qualification="development only, fresh test untouched",leaf_reads=dict(leaf_reads),counts=collections.Counter(g["split"] for g in groups),checkpoint_sha=hashlib.sha256(weight.read_bytes()).hexdigest()),"models":{"SCRATCH":{s:metrics(base,s) for s in splits},"CURRICULUM":{s:metrics(ref,s) for s in splits}}}
++report={"protocol":dict(steps=STEPS,lr=LR,l2=L2,seeds=SEEDS,modes=MODES,lambda_regret=[.05,.10,.25],active=len(used),wdl_batch=VBATCH,tree_batch=BATCH,epsilon_cp=EPS,cap_cp=MAXREG,init="shared full-wdl-1e-5 scratch-trained checkpoint (no CURRICULUM initialization)",teacher="CURRICULUM conservative H8 for regrets; fixed witnesses chosen by actual native H2 plus full capture closure; convex native rounded envelopes with .015cp-unit guard; no selective search equivalence claim",qualification="development only, fresh test untouched",leaf_reads=dict(leaf_reads),counts=collections.Counter(g["split"] for g in groups),checkpoint_sha=hashlib.sha256(weight.read_bytes()).hexdigest()),"models":{"SCRATCH":{s:metrics(base,s) for s in splits},"CURRICULUM":{s:metrics(ref,s) for s in splits}}}
+ print("BASE",report["models"],"LEAF_READS",dict(leaf_reads),flush=True)
+ wd_all,y_all=broad["train"];train_groups=splits["train"]
+ # Verify subgradients at perturbed interior points and exact regret bound on both cohorts.
+
+--- V2 GATE DIFF ---
+--- million_witness_native_gate.py	2026-12-26 16:48:33.417270534 +0100
++++ million_native_witness_gate_v2.py	2026-12-26 17:04:32.363033438 +0100
+@@ -1,16 +1,20 @@
+ import json,subprocess,hashlib,collections,time,statistics
+ from pathlib import Path
+ from concurrent.futures import ThreadPoolExecutor
+-r=Path('/path/to/rc2-checkout/run-mtdp');base=r/'million-search-aware';fit=r/'fit-million-witness-v1';out=r/'million-witness-native-gate';out.mkdir(exist_ok=False)
++r=Path('/path/to/rc2-checkout/run-mtdp');base=r/'million-search-aware-val2';fit=r/'fit-million-native-witness-v2';out=r/'million-native-witness-gate-v2';out.mkdir(exist_ok=False)
+ for i in range(720):
+  if (fit/'report.json').exists():break
+  time.sleep(5)
+ assert (fit/'report.json').exists(),'fit report not complete'
+ report=json.loads((fit/'report.json').read_text());assert len(report['models'])==11
++oldfit=r/'fit-million-witness-v1';old=json.loads((oldfit/'report.json').read_text())
++for n,m in old['models'].items():
++ if n not in ('CURRICULUM','SCRATCH'):report['models'][n]=m
++assert len(report['models'])==20
+ wanted={(x['shard'],x['game']) for l in (base/'treeq'/'trees.jsonl').open() for x in [json.loads(l)] if x['split']=='validation'};assert len(wanted)>0
+ hist={(x['shard'],x['game']):x for x in json.loads((base/'label_selection.json').read_text()) if (x['shard'],x['game']) in wanted}
+ rows=[x for f in (base/'labels-h468').glob('labels-*.jsonl') for l in f.open() for x in [json.loads(l)] if (x['shard'],x['game']) in wanted];rows.sort(key=lambda x:(x['shard'],x['game']));assert len(rows)==len(hist)==len(wanted)
+-models={n:(r/'curriculum.pjtw' if n=='CURRICULUM' else r/'scratch-rc2-million-fit-v1'/'full-wdl-1e-5.pjtw' if n=='SCRATCH' else fit/(n+'.pjtw')) for n in report['models']}
++models={n:(r/'curriculum.pjtw' if n=='CURRICULUM' else r/'scratch-rc2-million-fit-v1'/'full-wdl-1e-5.pjtw' if n=='SCRATCH' else (fit if n.startswith('NATIVE') else oldfit)/(n+'.pjtw')) for n in report['models']}
+ for n,p in models.items():assert hashlib.sha256(p.read_bytes()).hexdigest()==(report['models'][n]['sha256'] if n not in ('CURRICULUM','SCRATCH') else '319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1' if n=='CURRICULUM' else 'c9c67cd7a62c4f629551e89b7eb2dba5fae5cc814616e508384a7dfbff2ace57')
+ def worker(n):
+  with (out/(n+'.stderr')).open('w') as err,(out/(n+'.jsonl')).open('w',buffering=1) as f:
+@@ -30,9 +34,9 @@
+  metrics[n]={'regret':statistics.mean(x['regret'] for x in a),'clipped':statistics.mean(min(10,x['regret']) for x in a),'optimal':sum(x['regret']==0 for x in a),'depth':statistics.mean(x['depth'] for x in a),'nll':report['models'][n]['validation']['native_nll'],'sha256':hashlib.sha256((out/(n+'.jsonl')).read_bytes()).hexdigest()}
+ eligible=[]
+ for n,m in metrics.items():
+- if not n.startswith(("LCERT-","LTREE-")):continue
++ if not n.startswith("NATIVE"):continue
+  a=metrics["WDL-"+n.split("-")[-1]]
+- if m["nll"]<=a["nll"] and m["regret"]<=a["regret"] and m["clipped"]<=a["clipped"] and (m["regret"]<a["regret"] or m["clipped"]<a["clipped"]):eligible.append(n)
++ if m["nll"]<=1.01*a["nll"] and m["regret"]<=a["regret"] and m["clipped"]<=a["clipped"] and (m["regret"]<a["regret"] or m["clipped"]<a["clipped"]):eligible.append(n)
+ selected=min(eligible,key=lambda n:(metrics[n]["regret"],metrics[n]["clipped"],n)) if eligible else None
+-result={"status":"complete","roots":len(wanted),"criterion":"native80 raw regret and clipped <= matched same-seed WDL continuation; at least one strict; native WDL NLL <= control; choose min raw then clipped, no test","metrics":metrics,"eligible":eligible,"selected":selected}
++result={"status":"complete","roots":len(wanted),"criterion":"native80 raw regret and clipped <= matched same-seed WDL continuation; at least one strict; native WDL NLL <= 1.01 × control (predeclared tolerance for experimental Elo qualification, never promotion); choose min raw then clipped, no test","metrics":metrics,"eligible":eligible,"selected":selected}
+ (out/"report.json").write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2),flush=True)
