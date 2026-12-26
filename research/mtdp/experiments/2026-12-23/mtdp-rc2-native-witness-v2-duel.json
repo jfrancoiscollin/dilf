@@ -1,0 +1,122 @@
+{
+  "w": 201,
+  "d": 52,
+  "l": 147,
+  "all": {
+    "pairs": 200,
+    "score": 0.5675,
+    "elo": 47.191901625730914,
+    "ci": [
+      26.106692605036596,
+      69.53219240387646
+    ]
+  },
+  "no_caps": {
+    "pairs": 188,
+    "score": 0.5718085106382979,
+    "elo": 50.24503355350224,
+    "ci": [
+      27.779973913767,
+      73.13583551233945
+    ]
+  },
+  "plies": 49654,
+  "nodes": 1597115625,
+  "hashes_valid": true,
+  "tree_leaf_overlap": {
+    "checked": 392576,
+    "overlaps": 0
+  },
+  "manifest": {
+    "status": "complete",
+    "candidate": "NATIVE10-20270313",
+    "candidate_sha": "14b0cd649d059961791cb036ac92a1c93b7a63e5c0e8153602a3fcb7ccba376d",
+    "reference": "WDL-20270313",
+    "reference_sha": "72b34a1572436100f54494564eb99de819eb2561684ab951a07fb76e4c74f72b",
+    "engine_commit": "037f8edd52c034edc7748bff5f0d65e63125bce4",
+    "duel_sha": "f88d8232c928b41ff8d4ac162ad4c2c65768008bf1d7af306c15d51dfcbe009f",
+    "openings_sha": "a12846d00c6282ad00e21f2a2fd5daf277f5f41d8ad79dcbf80931d55e9f4243",
+    "targets": 400,
+    "pairs": 200,
+    "seed": 20270331,
+    "node_budget": 80000,
+    "max_depth": 12,
+    "max_plies": 300,
+    "load_check": {
+      "NATIVE10-20270313": -350,
+      "WDL-20270313": -395
+    },
+    "selection": "Native-rounded witness candidate prequalified on fresh dev set against same-seed WDL-only continuation; both start from shared zero-init scratch checkpoint; test untouched; not a promotion match",
+    "workers": [
+      {
+        "shard": 0,
+        "pid": 1020,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 1,
+        "pid": 1021,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 2,
+        "pid": 1022,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 3,
+        "pid": 1023,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 4,
+        "pid": 1024,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 5,
+        "pid": 1025,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 6,
+        "pid": 1026,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 7,
+        "pid": 1027,
+        "status": "complete",
+        "exit": 0
+      }
+    ],
+    "wdl": {
+      "L": 147,
+      "W": 201,
+      "D": 52
+    },
+    "reasons": {
+      "no_legal": 348,
+      "threefold": 27,
+      "25_move": 13,
+      "ply_cap": 12
+    },
+    "files": {
+      "games-2.tsv": "b46135fa1d96bdc7c6bcf75d3e84faf505d81963ee00bee36d7ae1d8e733cedd",
+      "games-5.tsv": "223880e790ace1b0e6976842a1bb1f2074d7f4539d8b3f31faf3238f2cf2ffce",
+      "games-0.tsv": "98f32ead7fd5921eae5a6e617a01d412993de752daef499b54912878f7ff0a35",
+      "games-4.tsv": "c948087156a737ab918798189a8b11bdbb1e548bd3f8419edf058426f92ba193",
+      "games-6.tsv": "698c51e585d6ced960e90a65c67c278e617f2ac8f953f45f088714fd7de7e83b",
+      "games-7.tsv": "9d0c0ec6ddeca52ef1cb158b3ad6f1eec2bdf493df7db2d15c937ee81d43f606",
+      "games-1.tsv": "c7b959aa54c827f464cf998f83788168d863ce8645d75d44a23332fe2f76f3e4",
+      "games-3.tsv": "0add3fd854292f4e87ef6ac883991a49ccb6e27e87c526eb3a75766a363dd626"
+    }
+  }
+}
