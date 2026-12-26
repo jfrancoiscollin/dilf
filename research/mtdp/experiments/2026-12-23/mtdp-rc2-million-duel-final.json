@@ -1,0 +1,118 @@
+{
+  "w": 95,
+  "d": 37,
+  "l": 268,
+  "all": {
+    "pairs": 200,
+    "score": 0.28375,
+    "elo": -160.85150590970693,
+    "ci": [
+      -190.84850188786498,
+      -131.94252873707492
+    ]
+  },
+  "no_caps": {
+    "pairs": 190,
+    "score": 0.2802631578947368,
+    "elo": -163.84308915787724,
+    "ci": [
+      -195.75957927202288,
+      -134.3168407692773
+    ]
+  },
+  "plies": 46655,
+  "nodes": 1689796081,
+  "hashes_valid": true,
+  "manifest": {
+    "status": "complete",
+    "candidate": "full-wdl-1e-5",
+    "candidate_sha": "c9c67cd7a62c4f629551e89b7eb2dba5fae5cc814616e508384a7dfbff2ace57",
+    "champion_sha": "319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1",
+    "engine_commit": "037f8edd52c034edc7748bff5f0d65e63125bce4",
+    "duel_sha": "f88d8232c928b41ff8d4ac162ad4c2c65768008bf1d7af306c15d51dfcbe009f",
+    "openings_sha": "85e2de5cb2e8b2021148ec8dcb0a0e48c5a6181517ae90bee2eaaa44a1d95cf9",
+    "targets": 400,
+    "pairs": 200,
+    "seed": 20270301,
+    "node_budget": 80000,
+    "max_depth": 12,
+    "max_plies": 300,
+    "load_check": {
+      "full-wdl-1e-5": -402,
+      "full-wdl-1e-4": -387,
+      "full-wdl-1e-3": -270
+    },
+    "selection": "Zero-initialized RC2 full corpus model selected solely by frozen native WDL NLL on development validation; all three output hashes and native loads verified, test not reused",
+    "workers": [
+      {
+        "shard": 0,
+        "pid": 1915,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 1,
+        "pid": 1916,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 2,
+        "pid": 1917,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 3,
+        "pid": 1918,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 4,
+        "pid": 1919,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 5,
+        "pid": 1920,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 6,
+        "pid": 1921,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 7,
+        "pid": 1922,
+        "status": "complete",
+        "exit": 0
+      }
+    ],
+    "wdl": {
+      "L": 268,
+      "W": 95,
+      "D": 37
+    },
+    "reasons": {
+      "no_legal": 363,
+      "ply_cap": 10,
+      "threefold": 23,
+      "25_move": 4
+    },
+    "files": {
+      "games-2.tsv": "53a0588cc310d5be804dc043b5a1ee1314ad2897aed6ffbea692fb7ce022dd06",
+      "games-5.tsv": "1f9f764bdfa61dc5c718f0feeb07f702bc13b64cb5abbea5b1b47a78ebe2db7d",
+      "games-0.tsv": "9e5a837a29b0e0fe41f46a1dbe7aaf4f8d9d8ea21188aedff4af7b4f24996d63",
+      "games-4.tsv": "0cd671c2012fc6694a3ba11b770b7b3fa57a3604945a5671ef372340dc8e6be4",
+      "games-6.tsv": "30d30847af5af32c39749f768fea930bd2a9812e76aa15e5cd5e8fccce0910bb",
+      "games-7.tsv": "2d36c8a7eb6564bae75e1f9d617ee06308b0ca045bfd65fe3a2ccd0a06e97562",
+      "games-1.tsv": "79635bc47da4d42aeede3a3247a790f7bfcf07410a78695898a1f8302144da1d",
+      "games-3.tsv": "732bf9889dddbe0d1d7fcf738e8bfadcc89190e6582e9f2a4db7fee4acb27642"
+    }
+  }
+}
