@@ -1,0 +1,130 @@
+{
+  "status": "complete",
+  "seed": 20270291,
+  "source_audit_sha": "827ce5604a88fe89406bfdc01ff6bcdcca2003cdca14e46daf494669d70c9061",
+  "training": {
+    "full": [
+      506765,
+      18024
+    ]
+  },
+  "validation": {
+    "positions": 57840,
+    "games": 2143
+  },
+  "data_sha": {
+    "full": "2040acd4a9b7ca518ea91c7d2abec428aa70dd8e21f951d7cbae59a93f05780c",
+    "validation": "44427adeb57e48d72c13eb34b469b90b860b8eede53246792997f39b2dd76aa7"
+  },
+  "protocol": "RC2 combined ~1.024M raw; audited dedup train only, zero init, no prior, no warmstart; exact fold tempo-stage, WDL logistic LBFGS, train-only pruning, NEW dev validation; new test never read",
+  "fits": {
+    "full-wdl-1e-5": {
+      "nll": 0.1494857943788391,
+      "native_nll": 0.1484914307205436,
+      "native_parity_max_error": 0,
+      "sha256": "c9c67cd7a62c4f629551e89b7eb2dba5fae5cc814616e508384a7dfbff2ace57",
+      "nonzero": 223539,
+      "scale": 1000,
+      "seconds": 244.11446881200027,
+      "optimizer": {
+        "final_objective": 0.18821922997011448,
+        "frozen_coordinates": 0,
+        "function_evaluations": 112,
+        "gradient_inf_norm": 0.003878070962251414,
+        "gtol": 0.0001,
+        "iterations": 100,
+        "local_refit": false,
+        "max_iterations": 100,
+        "maxcor": 20,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "status": 1,
+        "success": false,
+        "trainable_coordinates": 177610
+      },
+      "dataset": "full",
+      "l2": 0.00001,
+      "zero_init": true
+    },
+    "full-wdl-1e-4": {
+      "nll": 0.15020413609206065,
+      "native_nll": 0.14937390094443137,
+      "native_parity_max_error": 0,
+      "sha256": "7a04c5b742e80d004ff38bdcb742c80f185db80eb360d6fecd90452a5422bb2f",
+      "nonzero": 205364,
+      "scale": 1000,
+      "seconds": 249.87033934099964,
+      "optimizer": {
+        "final_objective": 0.19194864857221153,
+        "frozen_coordinates": 0,
+        "function_evaluations": 111,
+        "gradient_inf_norm": 0.010893651329512928,
+        "gtol": 0.0001,
+        "iterations": 100,
+        "local_refit": false,
+        "max_iterations": 100,
+        "maxcor": 20,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "status": 1,
+        "success": false,
+        "trainable_coordinates": 177610
+      },
+      "dataset": "full",
+      "l2": 0.0001,
+      "zero_init": true
+    },
+    "full-wdl-1e-3": {
+      "nll": 0.15485151559780083,
+      "native_nll": 0.15402178317536727,
+      "native_parity_max_error": 0,
+      "sha256": "c5757d3ce945a11fa588ebe4b7b494462f7c6f49da7960636081a346cc7586bf",
+      "nonzero": 132720,
+      "scale": 1000,
+      "seconds": 238.27200601499862,
+      "optimizer": {
+        "final_objective": 0.20572589938445163,
+        "frozen_coordinates": 0,
+        "function_evaluations": 109,
+        "gradient_inf_norm": 0.0013315375851457273,
+        "gtol": 0.0001,
+        "iterations": 100,
+        "local_refit": false,
+        "max_iterations": 100,
+        "maxcor": 20,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "status": 1,
+        "success": false,
+        "trainable_coordinates": 177610
+      },
+      "dataset": "full",
+      "l2": 0.001,
+      "zero_init": true
+    }
+  },
+  "baseline": {
+    "nll": 0.19579419832797249,
+    "native_nll": 0.19560785700303399,
+    "native_parity_max_error": 1,
+    "sha256": "319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1",
+    "nonzero": 491662,
+    "scale": 1000
+  },
+  "previous_from_scratch": {
+    "small-wdl-1e-3": {
+      "nll": 0.1608130233284558,
+      "native_nll": 0.16028654871009815,
+      "native_parity_max_error": 0,
+      "sha256": "bda5ff7a73874bb47804db125096cfda844fb4e3d86602ade5aea41f3c3107e5",
+      "nonzero": 95622,
+      "scale": 1000
+    },
+    "full-wdl-1e-4": {
+      "nll": 0.15255968826160943,
+      "native_nll": 0.15169357163136815,
+      "native_parity_max_error": 0,
+      "sha256": "98fef6d8f4f0fb7487fe52756586c74a8a30e4777571da8c4f3648092ff00078",
+      "nonzero": 168533,
+      "scale": 1000
+    }
+  },
+  "selected": "full-wdl-1e-5"
+}
