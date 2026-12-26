@@ -1,0 +1,117 @@
+{
+  "manifest": {
+    "status": "complete",
+    "candidate": "SCAN_TREE25-20270204",
+    "candidate_sha": "edbd97e08fafd1fc0ea0ddcd5d0e85b55f7f41131c131be17d67a06bdf388c3d",
+    "champion_sha": "319d174f4b548b1655aad4bb30d4c6dc86c08dd715c9c23f8b19ba1937dc0be1",
+    "engine_commit": "037f8edd52c034edc7748bff5f0d65e63125bce4",
+    "duel_sha": "f88d8232c928b41ff8d4ac162ad4c2c65768008bf1d7af306c15d51dfcbe009f",
+    "openings_sha": "f6bda5a10586688571bcbecc89f7fbdc8213eafea823ad8cb3fd80c405a42127",
+    "targets": 400,
+    "pairs": 200,
+    "seed": 20270211,
+    "node_budget": 80000,
+    "max_depth": 12,
+    "max_plies": 300,
+    "load_check": {
+      "SCAN_STATIC25-20270202": -104,
+      "SCAN_STATIC25-20270203": -92,
+      "SCAN_STATIC25-20270204": -111,
+      "SCAN_TREE25-20270202": -105,
+      "SCAN_TREE25-20270203": -100,
+      "SCAN_TREE25-20270204": -116
+    },
+    "selection": "SCAN_TREE25-20270204 selected by frozen native validation against independent Scan teacher; locked test not reused",
+    "workers": [
+      {
+        "shard": 0,
+        "pid": 625,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 1,
+        "pid": 626,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 2,
+        "pid": 627,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 3,
+        "pid": 628,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 4,
+        "pid": 629,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 5,
+        "pid": 630,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 6,
+        "pid": 631,
+        "status": "complete",
+        "exit": 0
+      },
+      {
+        "shard": 7,
+        "pid": 632,
+        "status": "complete",
+        "exit": 0
+      }
+    ],
+    "wdl": {
+      "L": 170,
+      "W": 167,
+      "D": 63
+    },
+    "reasons": {
+      "no_legal": 337,
+      "threefold": 39,
+      "ply_cap": 6,
+      "25_move": 18
+    },
+    "files": {
+      "games-2.tsv": "e59a8c387b0a6ff7a9f30e30aa48e06974c4d6c466fb40afcc148761374d9c13",
+      "games-5.tsv": "6c5917f0dda79ff253c06415002c7ac6b9809ad9861c4bfa2d3db1210f8c2fee",
+      "games-0.tsv": "e4b2febffcb07a065e01f59628efd8ce94567fc04671b9f6155b7ab78a6b901f",
+      "games-4.tsv": "79c6042aa6df85589befdb7d528d8fd61bc2b090aa686d482c8be198a775832d",
+      "games-6.tsv": "cc9626ecd0dd3fbaf68cb0816659136cb35c89951af5cd6c91e6d8d212079a58",
+      "games-7.tsv": "3076911bd98abd4eceb740f02e3c1e86a9321a785c3398e032854cde294f5157",
+      "games-1.tsv": "8ec1c6fcb352a8fd1adaaa41c39def2dade64fa2c2791ad1af9d590942fe7a2c",
+      "games-3.tsv": "3229baa8387079b62a18af30c2ea0dedf4841e4bf4a4e7e2155f9d0d57793332"
+    }
+  },
+  "full": {
+    "pairs": 200,
+    "p": 0.49625,
+    "elo": -2.6058157511977194,
+    "ci": [
+      -21.74306492903708,
+      16.515618916270434
+    ]
+  },
+  "uncapped": {
+    "pairs": 194,
+    "p": 0.4961340206185567,
+    "elo": -2.6864111549464402,
+    "ci": [
+      -21.518332953631454,
+      16.129723804079667
+    ]
+  },
+  "plies": 50543,
+  "nodes": 1893055345
+}
