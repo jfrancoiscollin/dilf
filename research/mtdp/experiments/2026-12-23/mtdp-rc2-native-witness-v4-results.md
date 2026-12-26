@@ -1,0 +1,11 @@
+# V4 label coverage and persistent regret sampling: results
+
+Protocol [V4](mtdp-rc2-native-witness-v4-protocol.md). 4800 fresh score-blind selections seed20270391 SHA dc8d1289b9c3b86f4ed5c928eba72594feb7a6b8bebc410bb05b90a53ac390ed. 2793 train/179 valid H4/6/8 numeric; 917 forced,911 terminal/mate/cap; 1,649,020,147 label nodes. New nonterminal H2+capture closure trees 2671 train,174 validation,243522 leaves,28963 actions, SHA095d691f1552b0107b953eeb8a87ee93a757e4f447beb973e1ffdd0a6ea92baf. Combined4202 train trees,174 fresh val,192588 active coordinates,383977 full/73599 witness leaf references. Priority weights1/2/3: 2923/983/296. All nine weight SHA/native parity <=1cp and certificate zero violations; 14x174=2436 native searches, hash/exits/stderr and source label/tree hashes verified.
+
+Two qualify by fixed gate: EXPANDED-20270394, PRIORITY-20270393 selected. Native root regrets: LOW93 raw8.2299→7.4023cp (−10.06%), clip3.9655→3.8161 (−3.77%), 86/174 optimal unchanged, native WDL NLL .149719→.149819. NATIVE10-20270313 reference raw7.5862 clipped3.9540 opt86; CURRICULUM raw7.0057 clipped2.5402 opt108. All models same WDL train, seeds matched and 2400 steps.
+
+Two 400-game paired matches on fresh common seed20270401 pool SHA61f327430532012032398a26a810ac1412352ecb1f716c67e9745706a92b8173, exclude all historical pools, 662706 tree leaf occurrences and corpus/label states. Exact80k depth12 cap300; 16 game file SHA verified, workers exits0, zero stderr. Candidate SHA86640dad63522ea1511bc27327568e3958b886360ff08731b956f128c41f42d0; LOW93 SHA28e859c911c0e895106dfd10af82f1c4095d528b550e4bf3c6a183c71bb4704d; NATIVE13 SHA14b0cd649d059961791cb036ac92a1c93b7a63e5c0e8153602a3fcb7ccba376d.
+- vs LOW:175W48D177L −1.7372 Elo 95% CI [−25.233,+21.743], 1,651,311,573 nodes,49,624 plies; cap-free194 pairs +1.79 [−22.42,+26.02].
+- vs NATIVE13:165W53D182L −14.7749 [−33.983,+4.343],1,606,487,999 nodes,49,461 plies; cap-free190 pairs −18.30 [−37.63,+0.91]. Bootstrap20k Python Random(20270402).
+
+No demonstrated strength gain: greater coverage and intentional priority based on own teacher don't reliably improve Elo. Next independent teacher Scan 3.1, matched cohort and shared checkpoint, two budgets to separate persistent teacher labels, no oracle claim. No champion weight or production change.
