@@ -1,0 +1,550 @@
+{
+  "fit": {
+    "protocol": {
+      "steps": 1200,
+      "lr": 0.001,
+      "l2": 0.002,
+      "seeds": [
+        20270311,
+        20270312,
+        20270313
+      ],
+      "modes": [
+        "NATIVE05",
+        "NATIVE10",
+        "NATIVE25"
+      ],
+      "lambda_regret": [
+        0.05,
+        0.1,
+        0.25
+      ],
+      "active": 183530,
+      "wdl_batch": 512,
+      "tree_batch": 16,
+      "epsilon_cp": 10,
+      "cap_cp": 50,
+      "init": "shared full-wdl-1e-5 scratch-trained checkpoint (no CURRICULUM initialization)",
+      "teacher": "CURRICULUM conservative H8 for regrets; fixed witnesses chosen by actual native H2 plus full capture closure; convex native rounded envelopes with .015cp-unit guard; no selective search equivalence claim",
+      "qualification": "development only, fresh test untouched",
+      "leaf_reads": {
+        "full": 165346,
+        "witness": 31174
+      },
+      "counts": {
+        "train": 1531,
+        "validation": 281
+      },
+      "checkpoint_sha": "c9c67cd7a62c4f629551e89b7eb2dba5fae5cc814616e508384a7dfbff2ace57"
+    },
+    "models": {
+      "SCRATCH": {
+        "train": {
+          "nll": 0.18778979198629273,
+          "native_nll": 0.18658670977111513,
+          "tree": {
+            "roots": 1531,
+            "raw": 23.774003919007185,
+            "clipped": 5.6629653821032,
+            "optimal": 0.3109079033311561,
+            "direct": 0.4408360548661006,
+            "certificate": 0.623992159920197,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.1494857943788391,
+          "native_nll": 0.1484914307205436,
+          "tree": {
+            "roots": 281,
+            "raw": 23.0711743772242,
+            "clipped": 5.98932384341637,
+            "optimal": 0.2704626334519573,
+            "direct": 0.45569395017793596,
+            "certificate": 0.6476203153651336,
+            "violations": 0
+          }
+        }
+      },
+      "CURRICULUM": {
+        "train": {
+          "nll": 0.23029546268525325,
+          "native_nll": 0.2293579092187594,
+          "tree": {
+            "roots": 1531,
+            "raw": 19.977792292619203,
+            "clipped": 5.013716525146963,
+            "optimal": 0.3598954931417374,
+            "direct": 0.33542129327237097,
+            "certificate": 0.3594359154834862,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.19579419832797249,
+          "native_nll": 0.19560785700303399,
+          "tree": {
+            "roots": 281,
+            "raw": 22.98576512455516,
+            "clipped": 5.039145907473309,
+            "optimal": 0.3701067615658363,
+            "direct": 0.32747330960854093,
+            "certificate": 0.3509675248770916,
+            "violations": 0
+          }
+        }
+      },
+      "NATIVE05-20270311": {
+        "train": {
+          "nll": 0.18768042008032654,
+          "native_nll": 0.18662663967924967,
+          "tree": {
+            "roots": 1531,
+            "raw": 20.249510124101896,
+            "clipped": 5.077726975832789,
+            "optimal": 0.37818419333768777,
+            "direct": 0.36205094709340296,
+            "certificate": 0.4824086198105352,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.14912573776707277,
+          "native_nll": 0.1483032176753224,
+          "tree": {
+            "roots": 281,
+            "raw": 24.814946619217082,
+            "clipped": 6.145907473309609,
+            "optimal": 0.26334519572953735,
+            "direct": 0.4383629893238434,
+            "certificate": 0.5959240334362725,
+            "violations": 0
+          }
+        },
+        "sha256": "810f73dea56bb7684c671f38b5765ad69eb87e7d0d52b926e3970bfe57db623b",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 16.008556680999988
+      },
+      "NATIVE05-20270312": {
+        "train": {
+          "nll": 0.18758957963489584,
+          "native_nll": 0.18664391137263175,
+          "tree": {
+            "roots": 1531,
+            "raw": 19.53559764859569,
+            "clipped": 4.9921619856303066,
+            "optimal": 0.37818419333768777,
+            "direct": 0.3629000653167864,
+            "certificate": 0.4838132730993629,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.14924634888040975,
+          "native_nll": 0.14837872055970083,
+          "tree": {
+            "roots": 281,
+            "raw": 24.814946619217082,
+            "clipped": 6.032028469750889,
+            "optimal": 0.27402135231316727,
+            "direct": 0.4374021352313167,
+            "certificate": 0.5972490070636843,
+            "violations": 0
+          }
+        },
+        "sha256": "84cb53d870b83bd535aef1149db317e0f77b925bd4b7c24aa4bcfd503778bfce",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 13.605723283000003
+      },
+      "NATIVE05-20270313": {
+        "train": {
+          "nll": 0.18760041759154955,
+          "native_nll": 0.18659978261625454,
+          "tree": {
+            "roots": 1531,
+            "raw": 19.45917700849118,
+            "clipped": 4.909209666884389,
+            "optimal": 0.3866753755715219,
+            "direct": 0.36261920313520574,
+            "certificate": 0.4839649719792538,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.1492173637936728,
+          "native_nll": 0.1483502892877817,
+          "tree": {
+            "roots": 281,
+            "raw": 25.690391459074732,
+            "clipped": 6.174377224199288,
+            "optimal": 0.26334519572953735,
+            "direct": 0.43843416370106764,
+            "certificate": 0.5961378405174713,
+            "violations": 0
+          }
+        },
+        "sha256": "532b6835b8b58a08d65ed917de5de86587e7b17b1e98118a0f8699167c848f66",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 13.012396698000003
+      },
+      "NATIVE10-20270311": {
+        "train": {
+          "nll": 0.18828813174889922,
+          "native_nll": 0.18733440213921812,
+          "tree": {
+            "roots": 1531,
+            "raw": 16.690398432397124,
+            "clipped": 4.404964075767472,
+            "optimal": 0.45003265839320705,
+            "direct": 0.31426518615284127,
+            "certificate": 0.40530393786555824,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.14962022761298938,
+          "native_nll": 0.14881960711287243,
+          "tree": {
+            "roots": 281,
+            "raw": 26.284697508896798,
+            "clipped": 6.160142348754448,
+            "optimal": 0.2597864768683274,
+            "direct": 0.4304626334519573,
+            "certificate": 0.5759516646254486,
+            "violations": 0
+          }
+        },
+        "sha256": "854edd686282a75a6f51edf2465e6641b3b9f3e27a87f58382370099d86064bf",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 12.857627337999986
+      },
+      "NATIVE10-20270312": {
+        "train": {
+          "nll": 0.1882271192697373,
+          "native_nll": 0.18731800588177955,
+          "tree": {
+            "roots": 1531,
+            "raw": 16.69235793598955,
+            "clipped": 4.37949052906597,
+            "optimal": 0.43696930111038534,
+            "direct": 0.31412148922273025,
+            "certificate": 0.4061133436623367,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.1496284987000536,
+          "native_nll": 0.1488143794375633,
+          "tree": {
+            "roots": 281,
+            "raw": 25.583629893238435,
+            "clipped": 6.103202846975089,
+            "optimal": 0.2669039145907473,
+            "direct": 0.42896797153024907,
+            "certificate": 0.5754089433356727,
+            "violations": 0
+          }
+        },
+        "sha256": "611fe5f810cd9598bf2b4de6c9a1925155e9f8b2a696bfcbe143264548f42385",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 12.979171714000017
+      },
+      "NATIVE10-20270313": {
+        "train": {
+          "nll": 0.18825846287736234,
+          "native_nll": 0.18734427224291436,
+          "tree": {
+            "roots": 1531,
+            "raw": 17.233180927498367,
+            "clipped": 4.419333768778576,
+            "optimal": 0.44676681907250165,
+            "direct": 0.31574134552580013,
+            "certificate": 0.40739747042910435,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.14980005988953018,
+          "native_nll": 0.14891248696440632,
+          "tree": {
+            "roots": 281,
+            "raw": 24.775800711743774,
+            "clipped": 6.074733096085409,
+            "optimal": 0.2704626334519573,
+            "direct": 0.42825622775800715,
+            "certificate": 0.5758586625868466,
+            "violations": 0
+          }
+        },
+        "sha256": "14b0cd649d059961791cb036ac92a1c93b7a63e5c0e8153602a3fcb7ccba376d",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 13.173074213000007
+      },
+      "NATIVE25-20270311": {
+        "train": {
+          "nll": 0.189240795481029,
+          "native_nll": 0.18836330678183985,
+          "tree": {
+            "roots": 1531,
+            "raw": 11.85564990202482,
+            "clipped": 3.3056825604180275,
+            "optimal": 0.5630306988896147,
+            "direct": 0.24024167210973216,
+            "certificate": 0.3013665099219466,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.1503698272954114,
+          "native_nll": 0.1495615980194134,
+          "tree": {
+            "roots": 281,
+            "raw": 25.206405693950177,
+            "clipped": 5.99288256227758,
+            "optimal": 0.28113879003558717,
+            "direct": 0.4209608540925267,
+            "certificate": 0.5562050362857813,
+            "violations": 0
+          }
+        },
+        "sha256": "f4db92f2db56f08587dcaf15b445fcbe3b98d5da790280cd720527a75d2de852",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 13.43111879
+      },
+      "NATIVE25-20270312": {
+        "train": {
+          "nll": 0.189268077491044,
+          "native_nll": 0.18839206661703742,
+          "tree": {
+            "roots": 1531,
+            "raw": 12.153494448073154,
+            "clipped": 3.3141737426518616,
+            "optimal": 0.557805355976486,
+            "direct": 0.2412671456564337,
+            "certificate": 0.303473861305828,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.1506470396864732,
+          "native_nll": 0.1498444620457013,
+          "tree": {
+            "roots": 281,
+            "raw": 26.608540925266905,
+            "clipped": 6.149466192170818,
+            "optimal": 0.2597864768683274,
+            "direct": 0.42,
+            "certificate": 0.556756021141394,
+            "violations": 0
+          }
+        },
+        "sha256": "3303833ec5fc496705ca75ab1db6342dfc7e28c27c98f4481479ec226a4185a6",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 13.449132864000006
+      },
+      "NATIVE25-20270313": {
+        "train": {
+          "nll": 0.18927274317384396,
+          "native_nll": 0.1884168766148341,
+          "tree": {
+            "roots": 1531,
+            "raw": 12.580666231221423,
+            "clipped": 3.4206401045068584,
+            "optimal": 0.5493141737426519,
+            "direct": 0.24145656433703463,
+            "certificate": 0.3029180949629514,
+            "violations": 0
+          }
+        },
+        "validation": {
+          "nll": 0.15079771059675803,
+          "native_nll": 0.14989272545233895,
+          "tree": {
+            "roots": 281,
+            "raw": 24.405693950177938,
+            "clipped": 5.843416370106762,
+            "optimal": 0.2846975088967972,
+            "direct": 0.417864768683274,
+            "certificate": 0.5577560241715266,
+            "violations": 0
+          }
+        },
+        "sha256": "989d41a4764b221f1cbc03f07ad291da4a1dc1de2ff73b94153c9d20108a2b19",
+        "native_gate_max_error": 0,
+        "elapsed_seconds": 14.862667096000024
+      }
+    }
+  },
+  "gate": {
+    "status": "complete",
+    "roots": 313,
+    "criterion": "native80 raw regret and clipped <= matched same-seed WDL continuation; at least one strict; native WDL NLL <= 1.01 × control (predeclared tolerance for experimental Elo qualification, never promotion); choose min raw then clipped, no test",
+    "metrics": {
+      "SCRATCH": {
+        "regret": 11.191693290734824,
+        "clipped": 4.1501597444089455,
+        "optimal": 139,
+        "depth": 11.667731629392971,
+        "nll": 0.1484914307205436,
+        "sha256": "eb2e920d2b5898b028b80c032a86f0580c7a59a7480e934be6aa5cb1f312cb42"
+      },
+      "CURRICULUM": {
+        "regret": 5.773162939297125,
+        "clipped": 2.5750798722044728,
+        "optimal": 190,
+        "depth": 11.37699680511182,
+        "nll": 0.19560785700303399,
+        "sha256": "088b7cb247ff1fbb0879de749b5185cb21cc4df4050e62743054f8a321e9fc54"
+      },
+      "NATIVE05-20270311": {
+        "regret": 10.038338658146964,
+        "clipped": 3.961661341853035,
+        "optimal": 139,
+        "depth": 11.62300319488818,
+        "nll": 0.1483032176753224,
+        "sha256": "6ca5928b7a356e132b3e4bcc0d8619071b8e3c4796b062065079bb25f56ccc5d"
+      },
+      "NATIVE05-20270312": {
+        "regret": 10.763578274760384,
+        "clipped": 3.817891373801917,
+        "optimal": 147,
+        "depth": 11.651757188498403,
+        "nll": 0.14837872055970083,
+        "sha256": "6e2b414cd513c3a7028bdf7e3439ade13cdb334ac626ec51a60735709f878d49"
+      },
+      "NATIVE05-20270313": {
+        "regret": 9.779552715654953,
+        "clipped": 3.7827476038338657,
+        "optimal": 147,
+        "depth": 11.638977635782748,
+        "nll": 0.1483502892877817,
+        "sha256": "8596b40fe1b15805ed3242955d18ebd5f708920ec337923d77a054978ad79d0b"
+      },
+      "NATIVE10-20270311": {
+        "regret": 9.23961661341853,
+        "clipped": 3.891373801916933,
+        "optimal": 147,
+        "depth": 11.635782747603834,
+        "nll": 0.14881960711287243,
+        "sha256": "ff37b861e4c5e119bb8d323242a2d5e3f5f02e57b690ac2f54a3c23b9caf2f7a"
+      },
+      "NATIVE10-20270312": {
+        "regret": 9.124600638977636,
+        "clipped": 3.8594249201277955,
+        "optimal": 154,
+        "depth": 11.661341853035143,
+        "nll": 0.1488143794375633,
+        "sha256": "2593cdaa7432df4bdeefa82edaa7f348444afaf2c4f048ec9f0aeec153e4381c"
+      },
+      "NATIVE10-20270313": {
+        "regret": 8.686900958466454,
+        "clipped": 3.7827476038338657,
+        "optimal": 149,
+        "depth": 11.610223642172524,
+        "nll": 0.14891248696440632,
+        "sha256": "3427d9f855f9951c195243d9ea5489617b4bdd0284ea92b985668797a6af0469"
+      },
+      "NATIVE25-20270311": {
+        "regret": 9.07667731629393,
+        "clipped": 3.5910543130990416,
+        "optimal": 157,
+        "depth": 11.559105431309904,
+        "nll": 0.1495615980194134,
+        "sha256": "8e62a53cd88042ca68113a15190fa640be11bbe89e0837d42a6405ed81184519"
+      },
+      "NATIVE25-20270312": {
+        "regret": 10.424920127795527,
+        "clipped": 3.9329073482428116,
+        "optimal": 144,
+        "depth": 11.581469648562301,
+        "nll": 0.1498444620457013,
+        "sha256": "1c02972fea7be5f2dfa9367c8ec94457cca181e356ec89993ee6e32a545a5476"
+      },
+      "NATIVE25-20270313": {
+        "regret": 10.07667731629393,
+        "clipped": 4.092651757188499,
+        "optimal": 139,
+        "depth": 11.603833865814696,
+        "nll": 0.14989272545233895,
+        "sha256": "8c63bce8b025b7d5c4819d4995e604b70239d41edc58e606a9f371b1f06edcc2"
+      },
+      "WDL-20270311": {
+        "regret": 10.293929712460065,
+        "clipped": 3.830670926517572,
+        "optimal": 154,
+        "depth": 11.667731629392971,
+        "nll": 0.14793944023556338,
+        "sha256": "e59e46cd9034cebb68900b85d21d882f8efa6e6971138b9d742d57794380aac2"
+      },
+      "WDL-20270312": {
+        "regret": 7.900958466453674,
+        "clipped": 3.702875399361022,
+        "optimal": 154,
+        "depth": 11.70926517571885,
+        "nll": 0.14836486511673846,
+        "sha256": "7ab23db112130d6317721740e66ae4b4d7a0d6d51d7ffc32699104f2ec5f7ae5"
+      },
+      "WDL-20270313": {
+        "regret": 10.284345047923322,
+        "clipped": 4.047923322683706,
+        "optimal": 137,
+        "depth": 11.706070287539935,
+        "nll": 0.14808086176504553,
+        "sha256": "80f065743bfad62afef58966c28405b959000777442adb53ab374b2687e6c724"
+      },
+      "LTREE-20270311": {
+        "regret": 10.070287539936102,
+        "clipped": 3.817891373801917,
+        "optimal": 148,
+        "depth": 11.664536741214057,
+        "nll": 0.148902035646055,
+        "sha256": "bcdec3d02fa07dfb276f8359c8e941b77e49735e1268862de361a169f243c4a5"
+      },
+      "LTREE-20270312": {
+        "regret": 8.945686900958467,
+        "clipped": 3.8146964856230032,
+        "optimal": 153,
+        "depth": 11.562300319488818,
+        "nll": 0.14928775778461856,
+        "sha256": "4535ad75f280943943be7a6dca48a810f1ab7f48496d5aa7e825d277ad0e1910"
+      },
+      "LTREE-20270313": {
+        "regret": 10.485623003194888,
+        "clipped": 3.8242811501597442,
+        "optimal": 148,
+        "depth": 11.626198083067093,
+        "nll": 0.14928029737510812,
+        "sha256": "0eed66419f0c69602b9e655b993c99492543a61524dfa5c04dcd9b0a11373646"
+      },
+      "LCERT-20270311": {
+        "regret": 8.134185303514377,
+        "clipped": 3.5047923322683707,
+        "optimal": 154,
+        "depth": 11.603833865814696,
+        "nll": 0.14949141002273508,
+        "sha256": "ec73c20b81c6364b64ba1b3ffbe42ab471c4d35548a7f847aee15521c3ade0d8"
+      },
+      "LCERT-20270312": {
+        "regret": 9.69329073482428,
+        "clipped": 3.7284345047923324,
+        "optimal": 157,
+        "depth": 11.594249201277956,
+        "nll": 0.1497261745628877,
+        "sha256": "7aef08099f95c6bbafabd41fcbe63ab2948e87e383b0e8df5803a5dbcb5842cf"
+      },
+      "LCERT-20270313": {
+        "regret": 9.964856230031948,
+        "clipped": 3.8338658146964857,
+        "optimal": 143,
+        "depth": 11.578274760383387,
+        "nll": 0.1498646797883072,
+        "sha256": "d58275c75370bff75c216d289ccf126273fc7596f8a8a719d0fd4ddabecc428f"
+      }
+    },
+    "eligible": [
+      "NATIVE05-20270313",
+      "NATIVE10-20270313"
+    ],
+    "selected": "NATIVE10-20270313"
+  }
+}
