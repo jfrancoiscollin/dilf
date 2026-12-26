@@ -1,0 +1,373 @@
+[
+{
+  "status": "complete",
+  "criterion": "validation Scan 200k raw regret and clip50 persistent regret <= A, at least one strict; WDL NLL <= A; choose min raw then clipped; no old test",
+  "metrics": {
+    "A": {
+      "regret": 15.25,
+      "clipped": 9.9,
+      "optimal": 37,
+      "depth": 11.36,
+      "nll": 0.27003122210983854,
+      "sha256": "f707a6ff3d20e99871bcb0775d239eed9c093d751ad01e277197cfeaa92e7291"
+    },
+    "SCAN_STATIC25-20270202": {
+      "regret": 14.73,
+      "clipped": 9.05,
+      "optimal": 42,
+      "depth": 11.6,
+      "nll": 0.2634037144393724,
+      "sha256": "a913778903084dc520e928f5e535061ff0922cb3d65c5a6745f1ae502ae67439"
+    },
+    "SCAN_STATIC25-20270203": {
+      "regret": 15.65,
+      "clipped": 9.18,
+      "optimal": 40,
+      "depth": 11.47,
+      "nll": 0.26291001053286417,
+      "sha256": "9a663a2d5d356c1a1f50725d833618578ddaee3b883727bf9f47e3a3606e709f"
+    },
+    "SCAN_STATIC25-20270204": {
+      "regret": 13.06,
+      "clipped": 8.32,
+      "optimal": 46,
+      "depth": 11.59,
+      "nll": 0.26351861555995526,
+      "sha256": "51f4c7319a987ff61e76e495577dffdc4739045c43eb54a8e01f2592a813bf12"
+    },
+    "SCAN_TREE25-20270202": {
+      "regret": 12.52,
+      "clipped": 8.14,
+      "optimal": 42,
+      "depth": 11.27,
+      "nll": 0.26100302196739655,
+      "sha256": "de8ffa3887cc2756c1dc7b138bfc834451ddac7dc46d6e06795532b6f3d109da"
+    },
+    "SCAN_TREE25-20270203": {
+      "regret": 15.74,
+      "clipped": 9.17,
+      "optimal": 43,
+      "depth": 11.25,
+      "nll": 0.2603542307251411,
+      "sha256": "4b5b5c6dc4ce2690a043041e859f9b23e49e776bf14e91f359a7b78fa755a7fd"
+    },
+    "SCAN_TREE25-20270204": {
+      "regret": 11.76,
+      "clipped": 7.74,
+      "optimal": 52,
+      "depth": 11.26,
+      "nll": 0.261078617102012,
+      "sha256": "e5f7d017517e0c5631cb7eb17663a412b531f2d06c6c8bb56d9bf962eef60ddb"
+    }
+  },
+  "selected": "SCAN_TREE25-20270204",
+  "roots": 100
+},
+{
+  "status": "complete",
+  "roots": 850,
+  "preexcluded": {},
+  "budgets": [
+    50000,
+    200000
+  ],
+  "valid": {
+    "train": 593,
+    "validation": 108
+  },
+  "stats": {
+    "actions": 8687,
+    "stable_near_optimum": 663,
+    "jass_best_scan_regret_ge50": 73,
+    "invalid_or_mate": 149
+  },
+  "progressive_nodes": 1766885210,
+  "files": {
+    "labels-1.jsonl": "6870d1812a14295d3479dc5bde1efabc66c45b0cbaedc9848d44b72fcb310937",
+    "labels-5.jsonl": "7d2b36fdfed139db51f5769352f33f72953d897fe3a2b1ad63587a68468f2f79",
+    "labels-0.jsonl": "e7304b0565069191a842f3c2a646db87961d08ec98d588c51f6f38da504c728e",
+    "labels-7.jsonl": "305b90a8f9d564df4442496ca66eefea847ceea134fa85f9a774a6cfb8791aed",
+    "labels-2.jsonl": "8a3edab6acf64c4858e64092d152a4e5e061568a025f06f2c4e4e754d87a98b1",
+    "labels-4.jsonl": "a17e82a64399786b74ad45d168a327a92d93af8927bcd6e5600e1ef4702608b4",
+    "labels-6.jsonl": "97fe19052802c150e89a66187e500a779ae751d01069574a90d2a55b879df232",
+    "labels-3.jsonl": "66a8703cd8219b7d41cfdef9eb17a648ab3d069975992df70bef378e4e9f1e68"
+  }
+},
+{
+  "protocol": {
+    "steps": 600,
+    "lr": 0.001,
+    "anchor": 0.02,
+    "output_anchor": 0.08,
+    "seeds": [
+      20270202,
+      20270203,
+      20270204
+    ],
+    "modes": {
+      "SCAN_STATIC25": [
+        0.25,
+        false
+      ],
+      "SCAN_TREE25": [
+        0.25,
+        true
+      ]
+    },
+    "active": 122840,
+    "qualification": "Scan persistent regret min(r50k,r200k), stable intersection <=10cp, clip50, train sampling 3x stable Jass disagreement >=50cp, old test absent; native Scan teacher validation next"
+  },
+  "models": {
+    "A": {
+      "train": {
+        "nll": 0.2795920557802602,
+        "rms_logit_change": 0.0,
+        "static": {
+          "roots": 563,
+          "raw": 86.20781527531084,
+          "clipped": 22.259325044404974,
+          "optimal": 0.2557726465364121
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 27.346358792184724,
+          "clipped": 15.531083481349912,
+          "optimal": 0.3108348134991119
+        }
+      },
+      "validation": {
+        "nll": 0.27003122210983854,
+        "rms_logit_change": 0.0,
+        "static": {
+          "roots": 100,
+          "raw": 65.7,
+          "clipped": 18.67,
+          "optimal": 0.34
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 20.0,
+          "clipped": 12.95,
+          "optimal": 0.45
+        }
+      }
+    },
+    "SCAN_STATIC25-20270202": {
+      "train": {
+        "nll": 0.2715363404460273,
+        "rms_logit_change": 0.2044314361728416,
+        "static": {
+          "roots": 563,
+          "raw": 65.7158081705151,
+          "clipped": 18.186500888099467,
+          "optimal": 0.3019538188277087
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 23.365896980461812,
+          "clipped": 13.790408525754884,
+          "optimal": 0.33570159857904086
+        }
+      },
+      "validation": {
+        "nll": 0.2634037144393724,
+        "rms_logit_change": 0.2047591564267503,
+        "static": {
+          "roots": 100,
+          "raw": 55.34,
+          "clipped": 16.72,
+          "optimal": 0.39
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 19.98,
+          "clipped": 12.77,
+          "optimal": 0.46
+        }
+      },
+      "sha256": "12742240ee1792399d9f8e9908d5872153cf7d6dddfdf9d3579575c2963698cb",
+      "native_gate_max_error": 0
+    },
+    "SCAN_STATIC25-20270203": {
+      "train": {
+        "nll": 0.2717955249660018,
+        "rms_logit_change": 0.1964190864401856,
+        "static": {
+          "roots": 563,
+          "raw": 70.52575488454707,
+          "clipped": 18.97513321492007,
+          "optimal": 0.29307282415630553
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 24.655417406749557,
+          "clipped": 13.911190053285969,
+          "optimal": 0.3321492007104796
+        }
+      },
+      "validation": {
+        "nll": 0.26291001053286417,
+        "rms_logit_change": 0.19535532733151642,
+        "static": {
+          "roots": 100,
+          "raw": 50.55,
+          "clipped": 17.04,
+          "optimal": 0.38
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 19.99,
+          "clipped": 12.78,
+          "optimal": 0.46
+        }
+      },
+      "sha256": "649c307491943e8415c6a3d030188999193ea84432d2e4a9f87ceb5d728cdf33",
+      "native_gate_max_error": 0
+    },
+    "SCAN_STATIC25-20270204": {
+      "train": {
+        "nll": 0.27131888372269886,
+        "rms_logit_change": 0.20353233485001876,
+        "static": {
+          "roots": 563,
+          "raw": 68.25932504440497,
+          "clipped": 18.42273534635879,
+          "optimal": 0.29484902309058614
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 23.27353463587922,
+          "clipped": 13.75133214920071,
+          "optimal": 0.33570159857904086
+        }
+      },
+      "validation": {
+        "nll": 0.26351861555995526,
+        "rms_logit_change": 0.2017114809311345,
+        "static": {
+          "roots": 100,
+          "raw": 55.75,
+          "clipped": 17.66,
+          "optimal": 0.37
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 19.69,
+          "clipped": 12.64,
+          "optimal": 0.46
+        }
+      },
+      "sha256": "b690954f69fbdb06a5a6ac4b724ff505d5254b8f929c2403fc7e66c5c04d2bdb",
+      "native_gate_max_error": 0
+    },
+    "SCAN_TREE25-20270202": {
+      "train": {
+        "nll": 0.269391460262843,
+        "rms_logit_change": 0.24563867015237495,
+        "static": {
+          "roots": 563,
+          "raw": 87.13499111900533,
+          "clipped": 21.600355239786857,
+          "optimal": 0.27886323268206037
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 20.015985790408525,
+          "clipped": 12.236234458259325,
+          "optimal": 0.3783303730017762
+        }
+      },
+      "validation": {
+        "nll": 0.26100302196739655,
+        "rms_logit_change": 0.2480004373817318,
+        "static": {
+          "roots": 100,
+          "raw": 77.56,
+          "clipped": 19.56,
+          "optimal": 0.35
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 21.7,
+          "clipped": 14.51,
+          "optimal": 0.41
+        }
+      },
+      "sha256": "c313af5d07490504f8e6c65a98a2611a1ed8ede58568d29a0f0dda4030062da8",
+      "native_gate_max_error": 0
+    },
+    "SCAN_TREE25-20270203": {
+      "train": {
+        "nll": 0.26958544264080103,
+        "rms_logit_change": 0.24723972103875494,
+        "static": {
+          "roots": 563,
+          "raw": 87.89165186500888,
+          "clipped": 21.932504440497336,
+          "optimal": 0.2753108348134991
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 21.323268206039078,
+          "clipped": 12.547069271758437,
+          "optimal": 0.38010657193605685
+        }
+      },
+      "validation": {
+        "nll": 0.2603542307251411,
+        "rms_logit_change": 0.24962601937237713,
+        "static": {
+          "roots": 100,
+          "raw": 73.48,
+          "clipped": 19.61,
+          "optimal": 0.34
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 21.64,
+          "clipped": 14.75,
+          "optimal": 0.4
+        }
+      },
+      "sha256": "1bd02e6bc137a71bd82703b44ddbdf32871b807df91e35a2c085734f01017c09",
+      "native_gate_max_error": 0
+    },
+    "SCAN_TREE25-20270204": {
+      "train": {
+        "nll": 0.26922965044008873,
+        "rms_logit_change": 0.24436899110643867,
+        "static": {
+          "roots": 563,
+          "raw": 87.89520426287744,
+          "clipped": 21.78152753108348,
+          "optimal": 0.2699822380106572
+        },
+        "treeq": {
+          "roots": 563,
+          "raw": 19.840142095914743,
+          "clipped": 12.124333925399645,
+          "optimal": 0.3872113676731794
+        }
+      },
+      "validation": {
+        "nll": 0.261078617102012,
+        "rms_logit_change": 0.2454176615585351,
+        "static": {
+          "roots": 100,
+          "raw": 77.14,
+          "clipped": 19.61,
+          "optimal": 0.34
+        },
+        "treeq": {
+          "roots": 100,
+          "raw": 21.28,
+          "clipped": 14.45,
+          "optimal": 0.4
+        }
+      },
+      "sha256": "edbd97e08fafd1fc0ea0ddcd5d0e85b55f7f41131c131be17d67a06bdf388c3d",
+      "native_gate_max_error": 0
+    }
+  }
+}
+]
