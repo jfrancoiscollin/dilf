@@ -1,0 +1,21 @@
+# MTDP — Scan reconnaît-il les décisions stratégiques de DILF ?
+
+26 décembre 23h17–23h20, demande de JF. Comparaison sur les mêmes 17 décisions de l'étalon humain déjà consommé ; diagnostic et non confirmation indépendante. Scan 3.1 scan_linux SHA a634cbb44c9528eab277cdf6cdf8d29d506318ce5fba3f9bc69c2025b5941864, variante normal, book=false, 1 thread, bb-size0, TT20, cold new-game et historique total depuis position initiale, captures Hub par masque, chaque choix résolu dans liste native exacte. Jass RC2 CURRICULUM authentifié, vraie recherche NODES mode0, TT reset avec FEN et relecture historique, choix légal vérifié. Budgets demandés 50k et 200k; Jass exactement nœuds demandés, Scan arrête généralement plus tôt (641 715/2 784 876 cumul 17 racines vs Jass 850 000/3 400 000). Différence de définition des nodes possible. Ne pas traiter les scores cp et pions des deux moteurs comme valeurs calibrées identiques.
+
+## Choix exact à la racine
+| Budget nominal | Scan matches positifs/13 | Jass matches positifs/13 | Scan / Jass répliquent les 3 coups humains négatifs |
+|---|---:|---:|---:|
+|50k|9|7|0 / 0|
+|200k|8|5|0 / 0|
+Cas descriptif 1 : Scan 1/0, Jass 0/0 selon budget. Pas de test statistique exploitable sur 13 coups sélectionnés. Les deux moteurs reconnaissent 32–27 Baljakin–Bobkov à 50k et 200k (Scan profondeur10/13, Jass10/14). Le diagnostic précédent à H4 minmax des enfants n'est pas le choix de vraie recherche native, ne pas confondre. Scan à 50k dépense 39 945 nœuds sur ce coup, à 200k 150 394.
+
+## Valeurs alternatives
+Tous les 165 enfants des 17 racines, budgets50k/200k : 330 recherches Scan numériques, 32 859 268 nœuds, couverture 17/17 ; clôturer les réponses légalement forcées avec Jass replay avant la recherche indépendante, signe racine suivant parité, aucune valeur fabriquée pour terminalité. Premier essai sans closure avait donné un coup forcé Scan sans score, donc arrêté avant données ; correction mécanique, pas changement seuil.
+Sur 13 coups recommandés, regret ≤.1 pion aux deux budgets 10/13 ; 11/13 à 200k. Sur trois coups déconseillés, deux restent ≤.1 aux deux budgets ; aucun regret persistant ≥.3 pion. Donc ne pas supposer que Scan fournit une vérité absolue de l'annotation stratégique. Scan voit mieux certains contrastes mais manque encore un signal discriminant sur d'autres.
+
+Témoin PDF38 tour26W : Scan enfants q(32–27)=+.20,+.19; q(39–34)=−.44,−.85; q(44–40)=−.45,−.74 ; contrastes .64/1.04 et .65/.93 pion. RC2 H10/H12 précédent +34/+41 cp relatif ; deux références concordent sur préférence, pas taille comparable directement. Le plan stratégique du livre est bien reconnu. Au même jeu tour30W, Scan retient 28–22 aux deux budgets, son regret référence0. Jass choisit 45–40 puis 28–23, évalués par Scan à regrets 1.47/.55 pion (diagnostique dépendant du professeur). Candidat utile pour étude des évaluations ou de la recherche. À 200k dans le témoin Roozenburg PDF30 tour11W, Scan n'a pas choisi le coup du livre mais son score enfant est quasi égal ; ne pas assimiler désaccord de move à erreur.
+
+## Suite
+Nouveau holdout DILF, score-blind, autres parties (classique, défense, aile), évaluer les deux moteurs de cette façon; comparer non seulement choix exact mais ensemble quasi-optimaux stables, coût et séparation stratégique. Maintenir indépendance des positions déjà consommées; aucun gain Elo ni changement production revendiqué. Utiliser Scan comme témoin indépendant, pas comme oracle. Filtrage d'entraînement différé jusqu'au plateau, V8 continue.
+ 
+Reproduction dans mtdp_quality_sources_20261226/pilot : scripts et JSON conservés. SHA256 scan_roots.py b2e60cb199fea0181ba5fb89ea98d1494d389e802cb331f00f54255474ac5b23 ; scan_roots.json 23622623c1b92d0467bcb3a02fa027623fdf35d5497e4ce107b880a853a085ad ; jass_nodes_roots.py a89cffc531cb2a6e74af35fd4b6bdfb16e985d6feb343e9dc58b7f3986e9b1cd ; jass_nodes_roots.json e74e6f0424a9f266e49f723550464616cd19ccc9a2a959f18d5e2da26e47229e ; scan_children.py a65e08c29390a0f46bc051b33aeadc5c995e08f8283561385cb2596a9b40e155 ; scan_children.json 494b8b7a70f8fec776d9362ee8ba91c049db3e71ff4df4e324ba0372c7b781f9 ; scan_comparison_summary.json c8b11a01161c059d46015fdd20901d8bae8ad88f24e4c6eeb395a0ec7ed159cc. Les traces Scan stderr sont vides.
