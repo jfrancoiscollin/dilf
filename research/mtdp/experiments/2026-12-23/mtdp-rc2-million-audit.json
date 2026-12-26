@@ -1,0 +1,95 @@
+{
+  "status": "complete",
+  "input_manifest_sha": "42942d2372ec2b7e2ed6f42c5127f826889e8fb5d12e7a7aeab4e9648a734609",
+  "new_raw_generation": 768000,
+  "previous_raw_generation": 256000,
+  "stats": {
+    "nodes": 272935799329,
+    "games": 25898,
+    "plycap": 1978,
+    "samples": 768000,
+    "wdl_0": 153897,
+    "wdl_1": 308976,
+    "wdl_-1": 305127,
+    "plies": 3585990
+  },
+  "retained": {
+    "test": {
+      "excluded_games": 800,
+      "excluded_records": 35843,
+      "retained_new_game_history": 2236,
+      "records": 59926,
+      "new_records": 59926,
+      "duplicate_records": 231,
+      "retained_games": 2236,
+      "phase": {
+        "early": 21752,
+        "middle": 23246,
+        "end": 14928
+      },
+      "wdl": {
+        "0": 1577,
+        "1": 29340,
+        "-1": 29009
+      },
+      "whole_game_keys": 240480
+    },
+    "validation": {
+      "excluded_games": 829,
+      "excluded_records": 37840,
+      "retained_new_game_history": 2143,
+      "records": 57840,
+      "new_records": 57840,
+      "duplicate_records": 320,
+      "retained_games": 2143,
+      "phase": {
+        "early": 21091,
+        "middle": 22115,
+        "end": 14634
+      },
+      "wdl": {
+        "0": 2180,
+        "1": 28049,
+        "-1": 27611
+      },
+      "whole_game_keys": 230150
+    },
+    "train": {
+      "records": 506765,
+      "old_records": 131852,
+      "duplicate_records": 5510,
+      "old_records_excluded_new_holdout": 657,
+      "retained_new_game_history": 13623,
+      "new_records": 374913,
+      "excluded_games": 4289,
+      "excluded_records": 197104,
+      "retained_games": 18024,
+      "phase": {
+        "early": 179882,
+        "middle": 186473,
+        "end": 140410
+      },
+      "wdl": {
+        "0": 31259,
+        "1": 239162,
+        "-1": 236344
+      },
+      "whole_game_keys": 1491417
+    }
+  },
+  "files": {
+    "test": {
+      "data": "3faacf07ab8f2a7cbc98e3056e26961258817cd659b4969b2e576b08c99c9a06",
+      "provenance": "a1406c64b09809b3caf11bf44b6821565e643473b4dccb17e83d58e02e68b1f5"
+    },
+    "validation": {
+      "data": "44427adeb57e48d72c13eb34b469b90b860b8eede53246792997f39b2dd76aa7",
+      "provenance": "53bbd7c9b5594a6bdbe6ee57d0846fb7a54bf703ff1fd304d09f276c7a0edd9b"
+    },
+    "train": {
+      "data": "2040acd4a9b7ca518ea91c7d2abec428aa70dd8e21f951d7cbae59a93f05780c",
+      "provenance": "e6cd01a652823df7a3471bed1201fbf1af16cd7b0ec2e5e1f26c7dcd8aad97ac"
+    }
+  },
+  "protocol": "Whole-game prior split and old holdout exclusions; train includes old audited train records with canonical dedup; new val/test exclude all earlier states, label children and all 6 tournament pools; native exact replay all new games; sample keys unique within split, no score labels."
+}
