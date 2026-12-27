@@ -1,0 +1,24 @@
+# MTDP — Contexte adaptatif du self-play, v1 (G3)
+27 décembre 2026, 20h36 (Paris).
+
+## Hypothèse et contrat
+L'effet de CONTEXT_30 dépend de la distribution des trajectoires (contrôle factoriel G2). La fonction contextuelle doit être réestimée selon la politique qui a généré les données et le régime de jeu. Définir \(m_{g,p}(C) = E_{\pi_g}[Y\mid C,g,p]\), avec g = génération productrice, p = phase de jeu (≤12 pièces finale ; 13–24 milieu ; ≥25 début). Les variables choisies sont invariantes au changement de couleur, les 11 composantes antisymétriques de CTX1 restent identiques. La v1 adapte les coefficients, pas encore les composantes. Pour chaque pli par partie, ajuster la fonction globale m et le modèle local m_{g,p} sur les autres parties seulement, puis \(m^*=(1-\lambda)m+\lambda m_{g,p}\), où \(\lambda=N_{g,p}/(N_{g,p}+200)\), N nombre de parties distinctes d'entraînement dans le groupe ; repli sur m si N<100. Ce choix fixé avant lecture des résultats n'est pas une calibration optimale ni une probabilité que le modèle soit correct. Ridge1e-4/50 Newton/normalisation RMS dans le pli ; mêmes 5 plis (seed20260811), pas de résultat de la partie évaluée dans le mapper, pas de test/validation/teacher. Cible probabiliste black POV : \(T=(1+0.7Y+0.3m^*)/2\). L'alpha .30, le corpus et l'optimiseur restent constants pour isoler l'adaptation contextuelle. L'origine g sert à construire une cible d'entraînement, pas une entrée du moteur en compétition.
+
+## Corpus G3 propre
+128 000 nouvelles positions, 4 391 parties (111 caps exclus des labels), 544 736 demi-coups, 4 162 568 247 nœuds. Audit exact : 71 755 nouvelles positions train, 11 316 validation, 11 233 test. Cumul train 175 454 (71 755 G2 + 67 713 G1 + 35 986 G0) sur 7 022 parties distinctes. SHA train 06fceaa6225450ee2aa57add463f71a5b214f0384a91e80bde8f796abef33bf8; audit et provenance vérifiés indépendamment, cible fixe exacte et 242 783 clés des historiques holdout exclues. SHA vérification 48a87bb21e8b28620e7386b677b95c7070eb7c45164fcecd5ee88f5c3134c4af.
+
+## Diagnostic OOF
+| Modèle | MSE du résultat terminal | Log-loss |
+|---|---:|---:|
+| Contexte fixe global | 0,358653 | 0,333105 |
+| Adaptatif génération × phase | 0,351231 | 0,319995 |
+
+Delta MSE −0,007422 [−0,009037;−0,005719] (bootstrap 2 000, par partie), réduction relative 2,07 %, moyenne par partie −0,007325. Log-loss −3,94 %. Sur la génération G2 productrice la plus récente : milieu −0,010836 [−0,014590;−0,006957], finale −0,004563 [−0,007121;−0,001978], début −0,001676 [−0,004385;+0,000825]. Une part importante du gain global vient de G0 ; on doit éviter de généraliser à la génération actuelle seule. Aucun intervalle n'est présenté comme preuve d'Elo. Même si la prédiction du résultat est plus précise, la cible peut perturber le classement des coups ou refléter des biais de la politique. Les CIs sont des diagnostics cluster conditionnels aux prédictions OOF, pas une garantie de performance hors lignée.
+
+Les 45 modèles locaux et leurs cibles ont été réajustés et vérifiés indépendamment. Rapport SHA c9d33434bb866416331aeeabd7de7e3fda12bc79e318c6a4c16379f47ab73dff, cible SHA f1fe3c823873c2366eb66e2ecd2fb35f5ba595b976e220c538151989fb53b15e, vérif SHA 3b4d647f889c6ad85e38f22e66ef92292ae148c651dbd01cd99bcb7518b7aa47. Script adaptatif aaa318eeec9a497e3a31b3a8fe2dffa45ab184e1ebebc0009edc95a3b96218ad. Aucun ajout au jeu de données et aucune intervention sur l'expérience G3 courante.
+
+## Test suivant
+Le pilote natif est admis par le seuil préspécifié (borne supérieure ΔMSE<0 et log-loss améliorée). En file uniquement après les duels G3 vérifiés, même corpus/traits/initialisation à zéro/L-BFGS400 L2=1e-4 que les deux témoins. 3 contrastes de 400 parties sur 200 nouvelles ouvertures appariées, 80k nœuds, D12, cap300 : adaptatif vs contexte fixe, vs WDL, vs G3 historique. Seed 2027060712 ; garde vérifiée de non-recouvrement. Aucun changement de production. Pipeline f45122cc50b710c366502dc075255f9c8a99d419afe20be1959df028a1e6836c.
+
+## Suite conceptuelle
+Une fonction d'analyse générale doit produire des profils et des cibles par politique, phase et famille stratégique à partir des trajectoires propres ; on peut ensuite tester la pertinence des composantes, la confiance et une éventuelle modulation d'alpha. Le score de qualité (tactique, stratégie, exploitation, résistance, conversion) est une information distincte de WDL ; les caractéristiques futures d'une partie sont des cibles auxiliaires ou poids pédagogiques expérimentaux, jamais des entrées au moment de la décision. Les ressources FMJD servent à définir et vérifier des descripteurs, mais ni leurs positions ni leurs labels ni les valeurs Scan ne rentrent dans la lignée autonome. Avant de moduler alpha, calibrer sur continuations indépendantes d'états complets ; avant filtrage, prouver effet en jeu à données et budget égaux. 
