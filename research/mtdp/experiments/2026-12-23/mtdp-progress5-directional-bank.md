@@ -1,0 +1,23 @@
+# MTDP autonome — banque de contrastes directionnels (28 décembre 2026)
+
+Objectif : remplacer la rareté brute, qui n'a pas produit de gain Elo établi, par une hypothèse d'information utile à des décisions réelles. Le théorème local du 28 décembre définit (I_d(x)=w(d^T H^{-1}x)^2/(1+w x^TH^{-1}x)), exact en modèle gaussien et approximation locale de la logistique. Ce rapport prépare une banque, pas un résultat de sélection ou d'Elo.
+
+## Extraction et vérification
+
+Quatre ensembles de recherches propres G5 déjà vérifiés, aucun nouveau calcul moteur. Les douze parties complètes, équilibrées résultat blanc × longueur, sont séparées six/six (seed2027064930 ; chaque cellule un jeu par ensemble). Sur chaque racine, garder un meilleur coup commun à toutes les profondeurs, puis le coup distinct qui maximise le minimum de ses regrets par rapport à ce meilleur (égalités départagées par tuple du coup, trajectoire de rafle comprise). Choisir >=30cp à chaque profondeur. Les prises forcées, coups terminaux/mats, recherches incomplètes ou meilleures actions non communes ne sont pas assimilés à des erreurs. Pour les racines ciblées à D10, refaire le choix en exigeant aussi ce résultat. Banque séparée : 96 parties distinctes déjà auditées, dont 56 racines non forcées D10, seuil positif 1cp uniquement pour analyse de sensibilité. Trajet, FEN enfant et horloge identiques entre profondeurs. Toutes les valeurs au point de vue du joueur à la racine. Le vecteur futur est celui des *enfants immédiats* (statique), non des feuilles de la PV, et le regret de recherche n'est pas une vérité minimax. Le développement A/B n'est pas un test final indépendant en jeu.
+
+| Banque | Profondeurs | Contrastes | Parties | Quiet | min regret >=30cp |
+|---|---|---:|---:|---:|---:|
+| A | 6/8 | 276 | 6 | 272 | 276 |
+| B | 6/8 | 268 | 6 | 260 | 268 |
+| A | 6/8/10 ciblé | 12 | 6 | 12 | 12 |
+| B | 6/8/10 ciblé | 19 | 5 | 18 | 19 |
+| Séparée | 6/8/10 | 16 | 16 | 14 | 15 |
+
+591 paires au total dont les 31 ciblées D10 font partie des mêmes racines D6/8 (ne pas les compter comme nouveaux jeux ni comme observations indépendantes). Contraste net avec une alternative inférieure ≠ marge meilleur-second. Sur les 618 racines stables D6/8 des 12 jeux, 544 ont une **même alternative** à regret >=30 aux deux profondeurs (une de moins que le critère de spread par profondeur, qui permet deux alternatives différentes), mais seulement 89 ont une marge meilleur-second >=30 aux deux profondeurs. Sur les 18 racines stables distinctes D6/8/10 de la banque séparée, 15 ont une alternative robustement inférieure >=30, seulement 2 une marge meilleur-second >=30. La banque est donc une banque de discriminations nettes, pas une banque universelle de décisions difficiles entre deux bons coups. Il faudra tester séparément des alternatives proches et stratégiques. Aucun score de stratégie n'est revendiqué.
+
+Vérification indépendante par étendues de tous les coups (identité complète move+fen+clock, scores/depth/stop, intersection commune, maximin et toutes exclusions). Source G5 SHA292953d613984cab7597ca2198dcb55097dc304ab7439473e4d6af7c53dc4cff. Artefacts locaux progress5-directional-bank/report.json SHA c3dce33a6a8eefa37fc502dbaf4cae38a7ec340318a5784b4cddec6227c461da ; pairs.json SHA c14219984516217388356dd8b925d8d374053b489cdd84a550b1fe062c18b078 ; verified.json SHA5c5f8d721ff8bc418dd852ee89ccd1e09e80865981a3f70452861459887e1b25. Scripts pure_mtdp_progress5_directional_bank.py SHA1a59c3c81631c17dbe8d6cf780bae2b8e837b5dbd8c1dfa5bc728496163bfaac ; verify SHA668755b729c02ad72011fda7bcf2be3d6148a37973e454bb4c86f727855b3ee4.
+
+## Suite
+
+À coût modeste, calculer une précision diagonale H native sur les 389302 lignes historiques (L2 moyenne 1e-4 => précision somme N*1e-4, signe exact-fold et phase interpolée, extras C++). Vérifier que les activations reconstruites reproduisent les logits quantifiés natifs à la tolérance de l'arrondi ; agréger doublons de coordonnées avant de mettre au carré. Geler les contrastes A/B, exclure de nouveaux candidats les 108 jeux de diagnostic, échantillonner score-blind par jeu et comparer directionnelle vs aléatoire vs rareté avec quotas exacts. Vérifier la réduction de variance proxy sur l'autre banque et séparée, poids égaux par partie, avec permutations dans strates et mesure de coûts. Pas d'entraînement tant que cette étape n'est pas convaincante, pas de filtre de production. Une corrélation des banques de développement, des motifs complémentaires et la dépendance WDL par partie limitent l'interprétation. Pilote temporel en cours distinct ; pas de deuxième calcul moteur lourd.
